@@ -1,0 +1,21 @@
+VOKSEL_ONE/
+├── README.md
+├── frontend/
+│   ├── index.html
+│   └── assets/
+│       ├── style.css
+│       └── app.js
+├── backend/
+│   ├── package.json
+│   ├── .env.example
+│   └── src/server.js
+├── database/schema.sql
+├── firmware/esp32_rfid/esp32_rfid.ino
+└── docs/
+    ├── ARSITEKTUR.md
+    ├── MODUL_SISTEM.md
+    ├── PANDUAN_DEPLOYMENT.md
+    ├── PENGUJIAN.md
+    ├── PRIVASI_DAN_KEAMANAN.md
+    ├── github-pages.yml
+    └── STRUKTUR_REPOSITORY.txt
