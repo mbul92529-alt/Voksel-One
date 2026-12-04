@@ -163,10 +163,10 @@ alter table public.notifications enable row level security;
 alter table public.audit_logs enable row level security;
 
 create policy "profiles read own or staff" on public.profiles for select to authenticated using(id=auth.uid() or public.has_staff_access());
-create policy "profiles update own" on public.profiles for update to authenticated using(id=auth.uid()) with check(id=auth.uid());
+create policy "profiles update own" on public.profiles for update to authenticated using(id=auth.uid()) with check(id=auth.uid() and role=public.current_app_role());
 create policy "products public active read" on public.products for select to anon,authenticated using(is_active or public.has_staff_access());
 create policy "products staff manage" on public.products for all to authenticated using(public.has_staff_access()) with check(public.has_staff_access());
-create policy "leads public submit" on public.leads for insert to anon,authenticated with check(customer_id is null or customer_id=auth.uid());
+create policy "leads public submit" on public.leads for insert to anon,authenticated with check((customer_id is null or customer_id=auth.uid()) and status='new' and assigned_to is null);
 create policy "leads staff read manage" on public.leads for all to authenticated using(public.has_staff_access()) with check(public.has_staff_access());
 create policy "projects customer or staff read" on public.projects for select to authenticated using(customer_id=auth.uid() or public.has_staff_access());
 create policy "projects staff manage" on public.projects for all to authenticated using(public.has_staff_access()) with check(public.has_staff_access());
@@ -175,7 +175,7 @@ create policy "project updates staff manage" on public.project_updates for all t
 create policy "suppliers staff only" on public.suppliers for all to authenticated using(public.has_staff_access()) with check(public.has_staff_access());
 create policy "inventory staff only" on public.inventory_movements for all to authenticated using(public.has_staff_access()) with check(public.has_staff_access());
 create policy "orders customer or staff read" on public.orders for select to authenticated using(customer_id=auth.uid() or public.has_staff_access());
-create policy "orders customer create" on public.orders for insert to authenticated with check(customer_id=auth.uid());
+create policy "orders customer create" on public.orders for insert to authenticated with check(customer_id=auth.uid() and status='pending');
 create policy "orders staff update" on public.orders for update to authenticated using(public.has_staff_access()) with check(public.has_staff_access());
 create policy "order items customer or staff read" on public.order_items for select to authenticated using(exists(select 1 from public.orders o where o.id=order_id and (o.customer_id=auth.uid() or public.has_staff_access())));
 create policy "order items customer create" on public.order_items for insert to authenticated with check(exists(select 1 from public.orders o where o.id=order_id and o.customer_id=auth.uid()));
