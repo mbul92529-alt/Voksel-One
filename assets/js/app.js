@@ -4,7 +4,7 @@ const demoProducts=[
 {id:3,name:"Bata Ringan",category:"Struktur",unit:"m³",price:680000,code:"03",desc:"Material dinding ringan dan presisi."},
 {id:4,name:"Cat Interior",category:"Finishing",unit:"pail 20 kg",price:485000,code:"04",desc:"Finishing permukaan interior."},
 {id:5,name:"Keramik Lantai",category:"Finishing",unit:"dus",price:95000,code:"05",desc:"Pilihan finishing untuk area bangunan."},
-{id:6,name:"Pipa PVC",category:"Instalasi",unit="batang",price:56000,code:"06",desc:"Kebutuhan instalasi air dan drainase."},
+{id:6,name:"Pipa PVC",category:"Instalasi",unit:"batang",price:56000,code:"06",desc:"Kebutuhan instalasi air dan drainase."},
 {id:7,name:"Kabel NYM",category:"Instalasi",unit:"roll",price:325000,code:"07",desc:"Kebutuhan instalasi kelistrikan."},
 {id:8,name:"Pasir Beton",category:"Struktur",unit:"m³",price:285000,code:"08",desc:"Agregat untuk pekerjaan beton."}
 ];
