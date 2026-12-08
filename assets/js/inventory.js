@@ -43,5 +43,5 @@ $("poSearch").oninput=renderPO;$("poStatusFilter").onchange=renderPO;
 $("periodSelect").value=period;
 $("periodSelect").onchange=async e=>{persist();period=e.target.value;let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch{}session=saved[period]||defaultSession(defaultNames);if(!session.pos)session.pos=[];persist();render();renderPO();notify("Menampilkan data stock opname "+(MONTHS[period]||period)+". Data periode lain tetap tersimpan.")};
 
-(async()=>{if(!session||!Array.isArray(session.lines)||!session.lines.length){try{defaultNames=await getDefaultNames();if(!session)session=defaultSession(defaultNames);persist()}catch(e){notify("Gagal memuat daftar material bawaan: "+e.message);return}}if(!session.pos)session.pos=[];render();renderPO()})();
+(async()=>{try{defaultNames=await getDefaultNames();if(!session||!Array.isArray(session.lines)||!session.lines.length)session=defaultSession(defaultNames);persist()}catch(e){notify("Gagal memuat daftar material bawaan: "+e.message);return}if(!session.pos)session.pos=[];render();renderPO()})();
 })();
