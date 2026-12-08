@@ -11,3 +11,9 @@ main{max-width:1380px;margin:34px auto;padding:0 26px 38px}.intro{display:flex;j
 @media(max-width:760px){.top{padding:0 16px;gap:12px}.top div span{display:none}main{margin:22px auto;padding:0 14px 28px}.intro,.sectionhead{align-items:flex-start;flex-direction:column}.intro h1{font-size:27px}.actions{width:100%}.steps{grid-template-columns:1fr 1fr}.panel{padding:15px}.toolbar{align-items:stretch;flex-direction:column}.toolbar input{width:100%}.progress{margin:0}.sectionhead .actions .btn{flex:1}.op-actions{flex-direction:column}.op-actions .btn{width:100%}.tablewrap{max-height:65vh}}
 
 .brandmark{font-weight:850;letter-spacing:2px;color:#fff;border:1px solid #ffffff55;border-radius:4px;padding:7px 11px;font-size:12px}.smallbtn{border:1px solid #cbd8e4;background:#fff;color:#1e5b91;border-radius:4px;padding:6px 10px;cursor:pointer;font-size:11px;font-weight:700}.smallbtn:hover{background:#eef4f9}
+
+.periodbar{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:14px 17px;margin:18px 0;color:var(--muted);font-size:12px}
+.periodbar label{display:block;color:var(--blue);font-size:10px;font-weight:800;letter-spacing:1px;margin-bottom:5px}
+.periodbar select{min-width:250px;border:1px solid #cbd8e4;border-radius:5px;padding:9px 12px;background:#fff;color:var(--ink);font:inherit;font-weight:650}
+.periodbar p{margin:0}.po-panel{margin-top:22px}.po-tablewrap{max-height:58vh}.po-tablewrap table{min-width:1900px}.po-tablewrap td{vertical-align:top}
+@media(max-width:760px){.periodbar{align-items:flex-start;flex-direction:column}.periodbar select{width:100%;min-width:0}.periodbar p{font-size:11px}}
