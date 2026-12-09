@@ -57,3 +57,8 @@ main{max-width:1380px;margin:34px auto;padding:0 26px 38px}.intro{display:flex;j
 .steps{display:none}
 .po-panel{display:none!important}
 @media(max-width:760px){.panel{padding:12px}.tablewrap{max-height:68vh}.tablewrap td{padding:7px}.tablewrap td input{width:105px}}
+
+/* PO information is displayed in the unified material worksheet */
+.tablewrap td.po-summary{min-width:170px;max-width:240px;white-space:normal;color:#40566b;font-size:12px}
+.tablewrap th:nth-child(4),.tablewrap td:nth-child(4){min-width:190px}
+.tablewrap th:nth-child(5),.tablewrap td:nth-child(5){min-width:180px}
