@@ -17,3 +17,5 @@ main{max-width:1380px;margin:34px auto;padding:0 26px 38px}.intro{display:flex;j
 .periodbar select{min-width:250px;border:1px solid #cbd8e4;border-radius:5px;padding:9px 12px;background:#fff;color:var(--ink);font:inherit;font-weight:650}
 .periodbar p{margin:0}.po-panel{margin-top:22px}.po-tablewrap{max-height:58vh}.po-tablewrap table{min-width:1900px}.po-tablewrap td{vertical-align:top}
 @media(max-width:760px){.periodbar{align-items:flex-start;flex-direction:column}.periodbar select{width:100%;min-width:0}.periodbar p{font-size:11px}}
+
+.formula{font-weight:750;color:#1e5b91;background:#f3f7fb}.po-panel{display:none!important}.tablewrap table{min-width:1250px}.tablewrap td{vertical-align:middle}.smallbtn{white-space:nowrap}
