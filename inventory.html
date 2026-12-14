@@ -1,13 +1,74 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VOKSEL ONE | Stock Opname HAJE</title><link rel="stylesheet" href="assets/css/inventory.css?v=20261209-4"></head>
-<body><header class="top"><span class="brandmark">HAJE</span><div><b>VOKSEL ONE</b><span> STOCK OPNAME</span></div><span class="mode">HAJE · WAREHOUSE OPERATIONS</span></header>
-<main><section class="intro"><div><small>WAREHOUSE OPERATIONS / INVENTORY AUDIT</small><h1>Stock <em>Opname</em></h1><p>Satu lembar kerja untuk PO, penerimaan, retur lapangan, retur supplier, dan stock opname. Masukkan data PO, lalu pantau selisih dan posisi stok per material secara otomatis.</p></div><div class="actions"><button id="addMaterialBtn" class="btn ghost">+ Tambah Material</button><button id="addPoBtn" class="btn ghost">+ Tambah PO</button><button id="templateBtn" class="btn ghost">Unduh Data Excel</button><label class="btn filebtn">Impor Data Excel<input id="excelFile" type="file" accept=".xlsx,.xls,.csv"></label></div></section>
-<section class="periodbar"><div><label for="periodSelect">PERIODE STOCK OPNAME</label><select id="periodSelect"><option value="2026-01">Januari 2026</option><option value="2026-02">Februari 2026</option><option value="2026-03">Maret 2026</option><option value="2026-04">April 2026</option><option value="2026-05">Mei 2026</option><option value="2026-06">Juni 2026</option><option value="2026-07">Juli 2026</option><option value="2026-08">Agustus 2026</option><option value="2026-09">September 2026</option><option value="2026-10">Oktober 2026</option><option value="2026-11">November 2026</option><option value="2026-12" selected>Desember 2026</option><option value="2027-01">Januari 2027</option><option value="2027-02">Februari 2027</option><option value="2027-03">Maret 2027</option><option value="2027-04">April 2027</option><option value="2027-05">Mei 2027</option><option value="2027-06">Juni 2027</option><option value="2027-07">Juli 2027</option><option value="2027-08">Agustus 2027</option><option value="2027-09">September 2027</option><option value="2027-10">Oktober 2027</option><option value="2027-11">November 2027</option><option value="2027-12">Desember 2027</option></select></div><p>Setiap periode memiliki data opname tersendiri.</p></section>
-<section class="steps"><div class="step active"><b>01</b><span>Daftar material</span></div><div class="step"><b>02</b><span>Hitung fisik</span></div><div class="step"><b>03</b><span>Review selisih</span></div><div class="step"><b>04</b><span>Ekspor laporan</span></div></section>
-<section class="panel"><div class="sectionhead"><div><h2>Stock Opname Material HAJE</h2><p id="sessionInfo">Memuat daftar material...</p></div><div class="actions"><button id="clearBtn" class="btn ghost">Kosongkan hitungan</button><button id="exportBtn" class="btn" disabled>Ekspor Laporan Excel</button></div></div>
-<div id="notice" class="hint">Daftar nama material berasal dari sheet NOVEMBER.1 pada file STOK OPNAME HAJE 2026. Selisih PO = Qty PO − Qty Diterima. Nilai PO yang belum diterima tidak dihitung sebagai stok tersedia; hanya barang yang sudah diterima yang menambah stok.</div>
-<div class="toolbar"><input id="search" placeholder="Cari kode atau nama material..."><select id="statusFilter"><option value="all">Semua status</option><option value="pending">Belum lengkap</option><option value="match">Sesuai</option><option value="diff">Ada selisih</option></select><span id="progress" class="progress">0 / 290 selesai</span></div>
-<div class="tablewrap"><table><thead><tr><th>NO.</th><th>KODE MATERIAL</th><th>NAMA MATERIAL</th><th>NO. PO</th><th>SUPPLIER</th><th>STOK SISTEM</th><th>QTY PO</th><th>QTY DITERIMA</th><th>SELISIH PO</th><th>RETUR LAPANGAN</th><th>RETUR SUPPLIER</th><th>STOK TERSEDIA</th><th>STOK FISIK</th><th>SELISIH</th><th>NO. PO KELUAR</th><th>QTY KELUAR</th><th>KELOLA PO KELUAR</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody id="rows"><tr><td colspan="19" class="empty">Memuat material HAJE...</td></tr></tbody></table></div>
-<div class="op-actions"><button id="saveBtn" class="btn ghost">Simpan Draft</button><button id="finishBtn" class="btn" disabled>Selesaikan Opname</button></div></section>
-<section class="panel po-panel"><div class="sectionhead"><div><h2>PO Masuk</h2><p>Rekap PO, penerimaan, retur, dan opname disajikan dalam satu tabel material.</p></div></div><div class="toolbar"><input id="poSearch" placeholder="Cari nomor PO, supplier, atau material..."><select id="poStatusFilter"><option value="all">Semua status PO</option><option value="open">Belum lengkap</option><option value="partial">Diterima sebagian</option><option value="done">Selesai diterima</option></select><span id="poCount" class="progress">0 PO</span></div><div class="tablewrap po-tablewrap"><table><thead><tr><th>NO.</th><th>NO. PO</th><th>TANGGAL PO</th><th>SUPPLIER</th><th>KODE MATERIAL</th><th>NAMA MATERIAL</th><th>QTY PO</th><th>SATUAN</th><th>HARGA SATUAN</th><th>TOTAL</th><th>EST. KEDATANGAN</th><th>QTY DITERIMA</th><th>TGL. TERIMA</th><th>NO. SURAT JALAN</th><th>STATUS</th><th>KETERANGAN</th><th>AKSI</th></tr></thead><tbody id="poRows"><tr><td colspan="17" class="empty">Belum ada data PO masuk.</td></tr></tbody></table></div></section><footer>HAJE · SISTEM STOCK OPNAME · Data hitungan tersimpan pada browser/perangkat ini.</footer></main>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/config.js"></script><script src="assets/js/inventory.js?v=20261214-cloud1"></script></body></html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOKSEL ONE | Stok Opname</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--bg:#f3f6fa;--line:#dce4ed;--muted:#66788a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 Arial,sans-serif;color:#1c2b39}
+header{background:var(--navy);color:#fff;padding:18px max(18px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;letter-spacing:2px;font-size:20px}.brand small{display:block;font-size:10px;letter-spacing:2px;color:#b9d8f2}
+main{max-width:1100px;margin:26px auto;padding:0 16px}.intro h1{margin:0;font-size:28px;color:var(--navy)}.intro p{margin:5px 0 20px;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 4px 18px #18334d08}
+h2{font-size:18px;margin:0 0 16px;color:var(--navy)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:block;font-weight:700;font-size:13px;margin-bottom:6px;color:#34495e}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd6e2;border-radius:8px;font:inherit;background:#fff;color:#1c2b39}
+textarea{min-height:78px;resize:vertical}.full{grid-column:1/-1}
+button,.btn{border:0;border-radius:8px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;font:inherit}
+button.secondary{background:#eaf1f8;color:var(--navy);border:1px solid var(--line)}button.danger{background:#a93232}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.sigbox{border:1px dashed #9aabba;border-radius:9px;padding:8px;background:#fbfdff}
+canvas{display:block;width:100%;height:130px;touch-action:none;background:white;border-radius:6px}
+.hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{flex:1;min-width:200px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}th{background:#f0f5fa;color:#34495e;white-space:nowrap}
+td img{width:110px;height:44px;object-fit:contain;border:1px solid var(--line);border-radius:5px;background:#fff}
+.badge{display:inline-block;background:#e8f2fb;color:#15558b;padding:3px 8px;border-radius:20px;font-size:11px}
+.empty{text-align:center;color:var(--muted);padding:24px}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:650px){header{padding:15px 18px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:15px}.intro h1{font-size:24px}}
+</style></head>
+<body>
+<header><div class="brand">HAJE<small>VOKSEL ONE · WAREHOUSE</small></div><span>STOK OPNAME</span></header>
+<main>
+<section class="intro"><h1>Stok Opname Barang</h1><p>Form pencatatan barang keluar yang ringkas untuk digunakan langsung oleh petugas lapangan.</p></section>
+<section class="card">
+<h2>Input Barang Keluar</h2>
+<form id="entryForm">
+<div class="grid">
+<div class="full"><label for="material">Nama Barang / Kode Material</label><input id="materialSearch" placeholder="Ketik nama atau kode untuk mencari..." autocomplete="off"><select id="material" required><option value="">Memuat daftar material...</option></select></div>
+<div><label for="date">Tanggal Keluar</label><input id="date" type="date" required></div>
+<div><label for="location">Lokasi</label><input id="location" placeholder="Contoh: Proyek / Gudang / Area" required></div>
+<div class="full"><label for="notes">Catatan</label><textarea id="notes" placeholder="Keterangan tambahan (opsional)"></textarea></div>
+<div class="full"><label for="person">Nama Petugas</label><input id="person" placeholder="Nama yang melakukan pengeluaran" required></div>
+<div class="full"><label>Tanda Tangan Petugas</label><div class="sigbox"><canvas id="signature"></canvas><p class="hint">Tanda tangan langsung pada kotak putih menggunakan jari atau mouse.</p><div class="actions"><button type="button" class="secondary" id="clearSign">Hapus Tanda Tangan</button></div></div></div>
+</div>
+<div class="actions"><button type="submit">Simpan Catatan</button><button type="button" class="secondary" id="export">Unduh Excel/CSV</button></div>
+</form></section>
+<section class="card"><h2>Riwayat Barang Keluar</h2><div class="toolbar"><input id="historySearch" placeholder="Cari nama barang, kode, lokasi, atau petugas..."><span class="badge" id="count">0 catatan</span></div><div class="tablewrap"><table><thead><tr><th>No.</th><th>Kode Material</th><th>Nama Barang</th><th>Tanggal Keluar</th><th>Lokasi</th><th>Catatan</th><th>Nama Petugas</th><th>TTD</th><th>Aksi</th></tr></thead><tbody id="history"><tr><td colspan="9" class="empty">Belum ada catatan.</td></tr></tbody></table></div></section>
+<footer>HAJE · VOKSEL ONE · Data tersimpan pada browser/perangkat yang digunakan.</footer>
+</main>
+<script>
+(()=>{const $=id=>document.getElementById(id),STORE="voksel-one-simple-stock-out-v1",OLD="voksel-one-opname-haje-2026-v4";let materials=[],records=[];try{records=JSON.parse(localStorage.getItem(STORE)||"[]")}catch{}
+const save=()=>localStorage.setItem(STORE,JSON.stringify(records));
+function loadOld(){try{const all=JSON.parse(localStorage.getItem(OLD)||"{}");const active=Object.values(all).find(x=>x&&Array.isArray(x.lines)&&x.lines.length);if(active)return active.lines.map(x=>({code:x.code,name:x.name}));}catch{}return null}
+async function loadMaterials(){let old=loadOld();if(old){materials=old;populate();return}
+try{const response=await fetch("assets/js/inventory.js");if(!response.ok)throw Error("Gagal membaca daftar material");const source=await response.text();const match=source.match(/const compressed="([^"]+)"/);if(!match)throw Error("Daftar material bawaan tidak ditemukan");const bytes=Uint8Array.from(atob(match[1]),c=>c.charCodeAt(0));const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));const names=JSON.parse(await new Response(stream).text());materials=names.map((name,i)=>({code:"Haje-"+String(i+1).padStart(4,"0"),name}));populate()}catch(e){$("material").innerHTML='<option value="">Daftar material belum tersedia</option>';$("materialSearch").placeholder="Muat ulang halaman untuk mencoba kembali";console.error(e)}}
+function populate(filter=""){$("material").innerHTML='<option value="">Pilih nama barang / kode material</option>'+materials.filter(m=>(m.name+" "+m.code).toLowerCase().includes(filter.toLowerCase())).map(m=>'<option value="'+encodeURIComponent(m.code)+'">'+safe(m.code)+" — "+safe(m.name)+'</option>').join("")}
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("materialSearch").addEventListener("input",e=>populate(e.target.value));
+const canvas=$("signature"),ctx=canvas.getContext("2d");let drawing=false,hasInk=false;
+function resize(){const ratio=window.devicePixelRatio||1,rect=canvas.getBoundingClientRect();const old=hasInk?canvas.toDataURL():null;canvas.width=rect.width*ratio;canvas.height=130*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);ctx.lineWidth=2;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#172b4d";if(old){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,rect.width,130);img.src=old}}
+function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+canvas.addEventListener("pointerdown",e=>{drawing=true;hasInk=true;canvas.setPointerCapture(e.pointerId);const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});
+canvas.addEventListener("pointermove",e=>{if(!drawing)return;const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke()});
+["pointerup","pointercancel","lostpointercapture"].forEach(n=>canvas.addEventListener(n,()=>drawing=false));
+$("clearSign").onclick=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);hasInk=false};
+$("date").value=new Date().toISOString().slice(0,10);
+$("entryForm").addEventListener("submit",e=>{e.preventDefault();const code=decodeURIComponent($("material").value);const item=materials.find(m=>m.code===code);if(!item)return alert("Pilih barang terlebih dahulu.");if(!hasInk)return alert("Tanda tangan petugas wajib diisi.");records.unshift({id:Date.now(),code:item.code,name:item.name,date:$("date").value,location:$("location").value.trim(),notes:$("notes").value.trim(),person:$("person").value.trim(),signature:canvas.toDataURL("image/png")});save();render();$("location").value="";$("notes").value="";$("person").value="";$("material").value="";$("materialSearch").value="";populate();$("clearSign").click();alert("Catatan barang keluar berhasil disimpan.")});
+function render(){const q=$("historySearch").value.toLowerCase(),list=records.filter(r=>[r.code,r.name,r.date,r.location,r.notes,r.person].join(" ").toLowerCase().includes(q));$("count").textContent=records.length+" catatan";$("history").innerHTML=list.length?list.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+safe(r.code)+'</b></td><td>'+safe(r.name)+'</td><td>'+safe(r.date)+'</td><td>'+safe(r.location)+'</td><td>'+safe(r.notes||"—")+'</td><td>'+safe(r.person)+'</td><td><img src="'+r.signature+'" alt="Tanda tangan"></td><td><button class="danger" data-delete="'+r.id+'">Hapus</button></td></tr>').join(""):'<tr><td colspan="9" class="empty">Tidak ada catatan yang cocok.</td></tr>'}
+$("history").addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;if(confirm("Hapus catatan ini?")){records=records.filter(r=>String(r.id)!==b.dataset.delete);save();render()}});
+$("historySearch").addEventListener("input",render);
+$("export").onclick=()=>{if(!records.length)return alert("Belum ada data untuk diunduh.");const rows=[["Kode Material","Nama Barang","Tanggal Keluar","Lokasi","Catatan","Nama Petugas"],...records.map(r=>[r.code,r.name,r.date,r.location,r.notes,r.person])];const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob(["\\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Stok-Opname-VOKSEL-ONE.csv";a.click();URL.revokeObjectURL(url)};
+window.addEventListener("resize",resize);resize();loadMaterials();render();
+})();
+</script></body></html>
