@@ -204,6 +204,7 @@ async function saveCloudType(item){
     ?await cloudDB.updateDocument({databaseId:APPWRITE_DATABASE,collectionId:APPWRITE_COLLECTION,documentId:item.doc,data})
     :await cloudDB.createDocument({databaseId:APPWRITE_DATABASE,collectionId:APPWRITE_COLLECTION,documentId:item.doc,data});
   cloudUpdated[item.type]=result.$updatedAt||new Date().toISOString();
+  localStorage.setItem(item.key,JSON.stringify(hydrateCloud(payload)));
   cloudDirty.delete(item.type);cloudStatus("Tersinkron · "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}));
 }
 async function syncFromCloud(initial=false){
