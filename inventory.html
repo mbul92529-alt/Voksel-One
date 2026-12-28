@@ -190,6 +190,16 @@ function hydrateCloud(value){
   if(value&&typeof value==="object"){const out={};for(const [k,v] of Object.entries(value))out[k]=hydrateCloud(v);return out}
   return value;
 }
+function applyCloudSnapshot(item,parsed){
+  const value=hydrateCloud(parsed);
+  localStorage.setItem(item.key,JSON.stringify(value));
+  if(item.type==="opname"){opRows=value;if(appStarted){renderOp();renderSummary()}}
+  else if(item.type==="returns"){returns=value;if(appStarted){renderReturns();renderOp();renderSummary()}}
+  else if(item.type==="outgoing"){outRows=value;if(appStarted){renderOut();renderSummary()}}
+  else if(appStarted&&(item.type==="custom_materials"||item.type==="deleted_materials")){
+    loadMaterials().then(()=>{renderOp();renderSummary()}).catch(err=>console.error("Muat ulang material:",err));
+  }
+}
 async function listCloudSnapshots(){
   const response=await cloudDB.listDocuments({databaseId:APPWRITE_DATABASE,collectionId:APPWRITE_COLLECTION});
   return response.documents||[];
@@ -218,7 +228,7 @@ async function syncFromCloud(initial=false){
         const changed=cloudUpdated[item.type]!==doc.$updatedAt;
         if(initial||changed){
           let parsed=[];try{parsed=JSON.parse(doc.payload||"[]")}catch{throw new Error("Data cloud "+item.type+" tidak dapat dibaca")}
-          localStorage.setItem(item.key,JSON.stringify(hydrateCloud(parsed)));
+          applyCloudSnapshot(item,parsed);
           cloudUpdated[item.type]=doc.$updatedAt;
         }
       }else if(initial){
