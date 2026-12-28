@@ -25,6 +25,7 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
 #cloudLogin label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px;color:#334b61}
 #cloudLogin input{width:100%;padding:12px;border:1px solid #ccd8e3;border-radius:8px;font:inherit}
 #cloudLogin button{width:100%;margin-top:16px}
+#cloudLogin .password-wrap{position:relative;display:flex;align-items:center}#cloudLogin .password-wrap input{padding-right:48px}#cloudLogin .password-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:34px;margin:0;padding:0;background:transparent;color:#334155;border:0;cursor:pointer;font-size:18px;display:grid;place-items:center}
 #cloudLogin .login-error{color:#b83232;font-size:12px;margin-top:10px;min-height:18px}
 #cloudLogin .login-note{font-size:11px;color:#64748b;margin-top:12px}
 #syncStatus{font-size:10px;border:1px solid #ffffff55;border-radius:30px;padding:7px 10px;color:#e5f3ff;white-space:nowrap}
@@ -39,7 +40,7 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
     <label for="cloudEmail">Email akun bersama</label>
     <input id="cloudEmail" type="email" autocomplete="username" required placeholder="Email Appwrite">
     <label for="cloudPassword">Password</label>
-    <input id="cloudPassword" type="password" autocomplete="current-password" required placeholder="Password akun bersama">
+    <div class="password-wrap"><input id="cloudPassword" type="password" autocomplete="current-password" required placeholder="Password akun bersama"><button class="password-toggle" id="toggleCloudPassword" type="button" aria-label="Tampilkan password" aria-pressed="false">👁</button></div>
     <button id="cloudLoginButton" type="submit">MASUK KE VOKSEL ONE</button>
     <div id="cloudLoginError" class="login-error" role="alert"></div>
     <div class="login-note">Gunakan akun Appwrite bersama yang sudah dibuat oleh admin. Jangan bagikan password melalui chat.</div>
@@ -267,8 +268,10 @@ $("logoutBtn").addEventListener("click",async()=>{
   location.reload();
 });
 async function initCloud(){
-  try{await activateCloudSession()}
-  catch(err){console.warn("Appwrite belum login/tersedia:",err);cloudActive=false;$("cloudLogin").classList.remove("hidden");cloudStatus("Silakan masuk");}
+  try{await cloudAccount.deleteSession({sessionId:"current"})}catch(err){console.info("Tidak ada sesi aktif untuk diakhiri:",err.message||err)}
+  cloudActive=false;
+  $("cloudLogin").classList.remove("hidden");
+  cloudStatus("Silakan masuk");
 }
 
 const today=new Date().toISOString().slice(0,10);["opDate","retDate","outDate"].forEach(id=>$(id).value=today);
@@ -332,6 +335,7 @@ const opnameExport=()=>[["Kode Material","Nama Barang","Tanggal","Lokasi","Petug
 const returnExport=()=>[["Tanggal","Arah Return","No Dokumen","Kode Material","Nama Barang","Pihak/Lokasi","Jumlah","Satuan","Petugas","Alasan","Catatan"],...returns.map(r=>[r.date,r.direction==="field"?"Lapangan ke HAJE":"HAJE ke Supplier",r.doc,r.code,r.name,r.party,r.qty,r.unit,r.person,r.reason,r.note])];
 $("exportOp").onclick=()=>downloadExcel("VOKSEL-ONE-Stock-Opname.xlsx","Stock Opname",opnameExport());$("exportRet").onclick=()=>downloadExcel("VOKSEL-ONE-Return-Material.xlsx","Return Material",returnExcelExport());$("exportAll").onclick=()=>{if(!window.XLSX){alert("Fitur Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.");return}try{const wb=XLSX.utils.book_new();for(const [name,rows] of [["Stock Opname",opnameExport()],["Return Material",returnExcelExport()],["Material Keluar",outgoingExport()]]){const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=(rows[0]||[]).map(h=>({wch:Math.min(36,Math.max(14,String(h??"").length+3))}));if(ws["!ref"])ws["!autofilter"]={ref:ws["!ref"]};XLSX.utils.book_append_sheet(wb,ws,name)}XLSX.writeFile(wb,"VOKSEL-ONE-Rekap-Lengkap.xlsx",{bookType:"xlsx",compression:true})}catch(err){console.error(err);alert("Gagal membuat file Excel lengkap: "+(err.message||err))}};
 function renderSummary(){const counts=opRows.reduce((a,r)=>{const s=calc(r).status;a[s]++;return a},{Sesuai:0,Kurang:0,Lebih:0});$("summaryRows").innerHTML=[["Total material opname",opRows.length],["Stok sesuai",counts.Sesuai],["Stok kurang",counts.Kurang],["Stok lebih",counts.Lebih],["Total transaksi return",returns.length],["Return lapangan → HAJE",returns.filter(r=>r.direction==="field").length],["Return HAJE → Supplier",returns.filter(r=>r.direction==="supplier").length],["Catatan barang keluar",outRows.length]].map(r=>"<tr><td>"+esc(r[0])+"</td><td><b>"+fmt(r[1])+"</b></td></tr>").join("")}
+const passwordToggle=$("toggleCloudPassword"),passwordInput=$("cloudPassword");passwordToggle.addEventListener("click",()=>{const show=passwordInput.type==="password";passwordInput.type=show?"text":"password";passwordToggle.textContent=show?"🙈":"👁";passwordToggle.setAttribute("aria-label",show?"Sembunyikan password":"Tampilkan password");passwordToggle.setAttribute("aria-pressed",String(show));});
 initCloud();
 })();
 </script></body></html>
