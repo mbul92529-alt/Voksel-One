@@ -17,9 +17,35 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
 .material-manager-wide{width:100%;overflow-x:auto}.material-manager-wide table{width:100%;min-width:760px}.material-manager-wide th,.material-manager-wide td{padding:13px 16px;font-size:13px}.material-manager-wide th{font-size:12px}.hidden{display:none!important}.right{text-align:right}.small{font-size:11px;color:var(--muted)}footer{text-align:center;color:#718096;font-size:11px;padding:20px}
 @media(max-width:850px){main{padding:0 12px}.stats{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:13px}}
 @media(max-width:520px){header{padding:12px}.brand{font-size:17px}.tag{font-size:9px}.intro h1{font-size:23px}.intro p{font-size:13px}.formgrid{grid-template-columns:1fr;gap:10px}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:20px}.stat label{font-size:10px}.tab{flex:1;padding:12px 7px;font-size:13px}.panel{padding:13px;border-radius:10px}.field label{font-size:13px}.actions{display:grid;grid-template-columns:1fr}.toolbar{display:grid;grid-template-columns:1fr}.toolbar input,.toolbar select{width:100%;min-width:0}.tablewrap{border-radius:7px}#opRows td{font-size:11px}}
+
+#cloudLogin{position:fixed;inset:0;z-index:1000;background:rgba(7,20,35,.94);display:flex;align-items:center;justify-content:center;padding:18px}
+#cloudLogin .login-card{width:min(420px,100%);background:#fff;border-radius:16px;padding:25px;box-shadow:0 24px 80px #0005}
+#cloudLogin h2{margin:0 0 6px;color:#10243a;font-size:22px}
+#cloudLogin p{margin:0 0 18px;color:#64748b}
+#cloudLogin label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px;color:#334b61}
+#cloudLogin input{width:100%;padding:12px;border:1px solid #ccd8e3;border-radius:8px;font:inherit}
+#cloudLogin button{width:100%;margin-top:16px}
+#cloudLogin .login-error{color:#b83232;font-size:12px;margin-top:10px;min-height:18px}
+#cloudLogin .login-note{font-size:11px;color:#64748b;margin-top:12px}
+#syncStatus{font-size:10px;border:1px solid #ffffff55;border-radius:30px;padding:7px 10px;color:#e5f3ff;white-space:nowrap}
+#logoutBtn{min-height:32px;padding:5px 10px;font-size:11px;background:#ffffff18;border:1px solid #ffffff55}
+@media(max-width:520px){header{flex-wrap:wrap}#syncStatus{order:3;width:100%;text-align:center}}
 </style></head>
 <body>
-<header><div class="brand">VOKSEL ONE<small>PT HAJE · INVENTORY MANAGEMENT</small></div><span class="tag">STOCK OPNAME SYSTEM</span></header>
+<div id="cloudLogin">
+  <form class="login-card" id="cloudLoginForm">
+    <h2>VOKSEL ONE</h2>
+    <p>Masuk untuk mengakses data material bersama dari semua perangkat.</p>
+    <label for="cloudEmail">Email akun bersama</label>
+    <input id="cloudEmail" type="email" autocomplete="username" required placeholder="Email Appwrite">
+    <label for="cloudPassword">Password</label>
+    <input id="cloudPassword" type="password" autocomplete="current-password" required placeholder="Password akun bersama">
+    <button id="cloudLoginButton" type="submit">MASUK KE VOKSEL ONE</button>
+    <div id="cloudLoginError" class="login-error" role="alert"></div>
+    <div class="login-note">Gunakan akun Appwrite bersama yang sudah dibuat oleh admin. Jangan bagikan password melalui chat.</div>
+  </form>
+</div>
+<header><div class="brand">VOKSEL ONE<small>PT HAJE · INVENTORY MANAGEMENT</small></div><span class="tag">STOCK OPNAME SYSTEM</span><span id="syncStatus">Menghubungkan cloud...</span><button id="logoutBtn" type="button">Keluar</button></header>
 <main>
 <section class="intro"><h1>Input Stok Material</h1><p>Isi jumlah barang yang dihitung. Selisih stok akan muncul otomatis.</p></section>
 <section class="stats">
@@ -105,13 +131,134 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
 <div class="actions"><button id="exportOp">⬇ Download Excel Stock Opname</button><button id="exportRet" class="secondary">⬇ Download Excel Return</button><button id="exportAll" class="secondary">⬇ Download Semua Data (Excel)</button></div>
 <div class="tablewrap" style="margin-top:16px"><table><thead><tr><th>Ringkasan</th><th>Jumlah</th></tr></thead><tbody id="summaryRows"></tbody></table></div>
 </section>
-</main><footer>VOKSEL ONE · PT HAJE · Catatan tersimpan pada browser/perangkat ini.</footer>
+</main><footer>VOKSEL ONE · PT HAJE · Data tersinkron melalui Appwrite Cloud.</footer>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 (()=> {
 const $=id=>document.getElementById(id), KEYS={op:"voksel-one-opname-grid-v1",ret:"voksel-one-return-ledger-v1",out:"voksel-one-outgoing-ledger-v1"},OLD="voksel-one-opname-haje-2026-v4";
-const read=(k,def=[])=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(def))}catch{return def}},write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const read=(k,def=[])=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(def))}catch{return def}},write=(k,v)=>{localStorage.setItem(k,JSON.stringify(v));if(cloudActive)queueCloudWrite(k,v)};
 let materials=[],opRows=read(KEYS.op),returns=read(KEYS.ret),outRows=read(KEYS.out),editingReturn=null,editingOp=null,editingOut=null,retPhotoData="",outPhotoData="";
+
+const APPWRITE_ENDPOINT="https://sgp.cloud.appwrite.io/v1",APPWRITE_PROJECT="6b1fb0f9001f5723a5d2",APPWRITE_DATABASE="voksel-one-db",APPWRITE_COLLECTION="inventory_records",APPWRITE_BUCKET="voksel-one-photos";
+const CLOUD_TYPES=[
+  {type:"opname",key:KEYS.op,doc:"sync_opname",def:[]},
+  {type:"returns",key:KEYS.ret,doc:"sync_returns",def:[]},
+  {type:"outgoing",key:KEYS.out,doc:"sync_outgoing",def:[]},
+  {type:"custom_materials",key:CUSTOM_MATERIALS_KEY,doc:"sync_custom_materials",def:[]},
+  {type:"deleted_materials",key:DELETED_MATERIALS_KEY,doc:"sync_deleted_materials",def:[]}
+];
+let cloudActive=false,cloudUser=null,cloudDB=null,cloudStorage=null,cloudAccount=null,cloudPoll=null,cloudBusy=false,cloudDirty=new Set(),cloudTimers=new Map(),cloudUpdated={},fileCache=new Map(),appStarted=false;
+const cloudClient=new Appwrite.Client().setEndpoint(APPWRITE_ENDPOINT).setProject(APPWRITE_PROJECT);
+cloudAccount=new Appwrite.Account(cloudClient);cloudDB=new Appwrite.Databases(cloudClient);cloudStorage=new Appwrite.Storage(cloudClient);
+function cloudStatus(message){const el=$("syncStatus");if(el)el.textContent=message}
+function cloudErrorText(err){return err?.message||String(err||"Kesalahan tidak diketahui")}
+function cloudTypeForKey(key){return CLOUD_TYPES.find(x=>x.key===key)}
+function queueCloudWrite(key,value){
+  const item=cloudTypeForKey(key);if(!item||!cloudActive)return;
+  cloudDirty.add(item.type);
+  clearTimeout(cloudTimers.get(item.type));
+  cloudTimers.set(item.type,setTimeout(()=>saveCloudType(item).catch(err=>{console.error("Appwrite sync:",err);cloudStatus("Gagal sinkron: "+cloudErrorText(err).slice(0,70))}),900));
+}
+function dataUrlFile(dataUrl){
+  const parts=dataUrl.split(","),mime=(parts[0].match(/data:([^;]+)/)||[])[1]||"image/jpeg";
+  const binary=atob(parts[1]||""),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  return new File([bytes],"bukti-"+Date.now()+"."+(mime.includes("png")?"png":"jpg"),{type:mime});
+}
+async function cloudify(value){
+  if(typeof value==="string"){
+    if(value.startsWith("data:image/")){
+      if(fileCache.has(value))return "appwrite-file:"+fileCache.get(value);
+      const file=dataUrlFile(value),uploaded=await cloudStorage.createFile({bucketId:APPWRITE_BUCKET,fileId:Appwrite.ID.unique(),file});
+      fileCache.set(value,uploaded.$id);return "appwrite-file:"+uploaded.$id;
+    }
+    const marker=value.match(/\/storage\/buckets\/[^/]+\/files\/([^/]+)\/view/);
+    if(marker)return "appwrite-file:"+marker[1];
+    return value;
+  }
+  if(Array.isArray(value))return Promise.all(value.map(cloudify));
+  if(value&&typeof value==="object"){const out={};for(const [k,v] of Object.entries(value))out[k]=await cloudify(v);return out}
+  return value;
+}
+function hydrateCloud(value){
+  if(typeof value==="string"&&value.startsWith("appwrite-file:")){
+    const id=value.slice("appwrite-file:".length);
+    return String(cloudStorage.getFileView({bucketId:APPWRITE_BUCKET,fileId:id}));
+  }
+  if(Array.isArray(value))return value.map(hydrateCloud);
+  if(value&&typeof value==="object"){const out={};for(const [k,v] of Object.entries(value))out[k]=hydrateCloud(v);return out}
+  return value;
+}
+async function listCloudSnapshots(){
+  const response=await cloudDB.listDocuments({databaseId:APPWRITE_DATABASE,collectionId:APPWRITE_COLLECTION});
+  return response.documents||[];
+}
+async function saveCloudType(item){
+  if(!cloudActive)return;
+  const raw=read(item.key,item.def),payload=await cloudify(raw),serialized=JSON.stringify(payload);
+  if(serialized.length>950000)throw new Error("Data "+item.type+" terlalu besar untuk satu catatan cloud. Hubungi admin.");
+  const data={notes:"VOKSEL ONE shared sync",person:"Shared account",user_id:cloudUser.$id,material_code:"",date:new Date().toISOString(),location:"All devices",record_type:item.type,payload:serialized};
+  const docs=await listCloudSnapshots(),existing=docs.find(d=>d.$id===item.doc);
+  const result=existing
+    ?await cloudDB.updateDocument({databaseId:APPWRITE_DATABASE,collectionId:APPWRITE_COLLECTION,documentId:item.doc,data})
+    :await cloudDB.createDocument({databaseId:APPWRITE_DATABASE,collectionId:APPWRITE_COLLECTION,documentId:item.doc,data});
+  cloudUpdated[item.type]=result.$updatedAt||new Date().toISOString();
+  cloudDirty.delete(item.type);cloudStatus("Tersinkron · "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}));
+}
+async function syncFromCloud(initial=false){
+  if(!cloudActive||cloudBusy)return;cloudBusy=true;
+  try{
+    const docs=await listCloudSnapshots();
+    for(const item of CLOUD_TYPES){
+      if(cloudDirty.has(item.type))continue;
+      const doc=docs.find(d=>d.$id===item.doc);
+      if(doc){
+        const changed=cloudUpdated[item.type]!==doc.$updatedAt;
+        if(initial||changed){
+          let parsed=[];try{parsed=JSON.parse(doc.payload||"[]")}catch{throw new Error("Data cloud "+item.type+" tidak dapat dibaca")}
+          localStorage.setItem(item.key,JSON.stringify(hydrateCloud(parsed)));
+          cloudUpdated[item.type]=doc.$updatedAt;
+        }
+      }else if(initial){
+        await saveCloudType(item);
+      }
+    }
+    cloudStatus("Tersinkron · "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}));
+  }finally{cloudBusy=false}
+}
+function startApp(){
+  if(appStarted)return;appStarted=true;
+  initCloud();
+}
+async function activateCloudSession(){
+  cloudUser=await cloudAccount.get();cloudActive=true;
+  $("cloudLogin").classList.add("hidden");
+  cloudStatus("Mengambil data cloud...");
+  await syncFromCloud(true);
+  startApp();
+  if(cloudPoll)clearInterval(cloudPoll);
+  cloudPoll=setInterval(()=>syncFromCloud(false).catch(err=>{console.error(err);cloudStatus("Sinkron tertunda")}),5000);
+}
+$("cloudLoginForm").addEventListener("submit",async e=>{
+  e.preventDefault();const button=$("cloudLoginButton"),error=$("cloudLoginError");
+  button.disabled=true;button.textContent="MEMERIKSA AKUN...";error.textContent="";
+  try{
+    await cloudAccount.createEmailPasswordSession({email:$("cloudEmail").value.trim(),password:$("cloudPassword").value});
+    await activateCloudSession();
+  }catch(err){error.textContent="Gagal masuk: "+cloudErrorText(err);cloudStatus("Belum terhubung")}
+  finally{button.disabled=false;button.textContent="MASUK KE VOKSEL ONE"}
+});
+$("logoutBtn").addEventListener("click",async()=>{
+  if(!confirm("Keluar dari akun VOKSEL ONE di perangkat ini?"))return;
+  try{await cloudAccount.deleteSession({sessionId:"current"})}catch(err){console.warn(err)}
+  location.reload();
+});
+async function initCloud(){
+  try{await activateCloudSession()}
+  catch(err){console.warn("Appwrite belum login/tersedia:",err);cloudActive=false;$("cloudLogin").classList.remove("hidden");cloudStatus("Silakan masuk");}
+}
+
 const today=new Date().toISOString().slice(0,10);["opDate","retDate","outDate"].forEach(id=>$(id).value=today);
 const sigCanvas=$("outSignature"),sigCtx=sigCanvas.getContext("2d");let sigDrawing=false,sigHasInk=false;sigCtx.strokeStyle="#142b46";sigCtx.lineWidth=3;sigCtx.lineCap="round";sigCtx.lineJoin="round";
 function sigPoint(e){const r=sigCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)*sigCanvas.width/r.width,y:(e.clientY-r.top)*sigCanvas.height/r.height}}
