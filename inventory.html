@@ -49,6 +49,7 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
 </div>
 <div class="actions"><button id="addOpname">SIMPAN DATA OPNAME</button><button class="secondary" id="clearOpForm">Bersihkan</button></div>
 <div class="toolbar" style="margin-top:18px"><input id="opSearch" placeholder="Cari kode, nama material, atau lokasi..."><select id="opFilter"><option value="">Semua Status</option><option value="Sesuai">Sesuai</option><option value="Kurang">Stok Kurang</option><option value="Lebih">Stok Lebih</option></select><button class="secondary" id="opReset">Reset Filter</button></div>
+<div class="actions" style="margin:12px 0"><button type="button" class="secondary" id="downloadOpExcel">⬇ Download Excel Stock Opname</button></div>
 <div class="tablewrap"><table><thead><tr><th>No</th><th>Kode Material</th><th>Nama Barang</th><th>Lokasi</th><th>Stok Sistem</th><th>Return Lapangan</th><th>Return Supplier</th><th>Stok Tersedia</th><th>Stok Fisik</th><th>Selisih</th><th>Status</th><th>Satuan</th><th>Aksi</th></tr></thead><tbody id="opRows"><tr><td colspan="13" class="empty">Belum ada data opname. Tambahkan material melalui form di atas.</td></tr></tbody></table></div>
 </section>
 <section id="return" class="panel hidden">
@@ -70,6 +71,7 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
 <div class="actions"><button type="submit" id="saveReturn">Simpan Return</button><button type="button" class="secondary hidden" id="cancelReturn">Batal Edit</button></div>
 </form>
 <div class="toolbar" style="margin-top:18px"><input id="retSearch" placeholder="Cari material, kode, dokumen, pihak..."><select id="retFilter"><option value="">Semua Arah Return</option><option value="field">Lapangan → HAJE</option><option value="supplier">HAJE → Supplier</option></select><input id="retDateFilter" type="date" title="Filter tanggal" style="max-width:170px"><button class="secondary" id="retReset">Reset Filter</button><span class="small" id="retCount"></span></div>
+<div class="actions" style="margin:12px 0"><button type="button" class="secondary" id="downloadReturnExcel">⬇ Download Excel Return Material</button></div>
 <div class="tablewrap"><table><thead><tr><th>No</th><th>Tanggal</th><th>Arah Return</th><th>No. Dokumen</th><th>Kode</th><th>Nama Barang</th><th>Pihak / Lokasi</th><th>Jumlah</th><th>Satuan</th><th>Petugas</th><th>Alasan / Catatan</th><th>Aksi</th></tr></thead><tbody id="retRows"><tr><td colspan="12" class="empty">Belum ada data return.</td></tr></tbody></table></div>
 </section>
 <section id="outgoing" class="panel hidden">
@@ -77,6 +79,7 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
 <form id="outForm"><div class="formgrid">
 <div class="field"><label>Tanggal Keluar</label><input id="outDate" type="date" required></div><div class="field"><label>Material</label><select id="outMaterial" required><option value="">Pilih material</option></select></div><div class="field"><label>Jumlah Keluar</label><input id="outQty" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Satuan</label><input id="outUnit" placeholder="Pcs / Sak / Kg"></div><div class="field"><label>Lokasi / Proyek</label><input id="outLocation" required></div><div class="field"><label>Nama Petugas</label><input id="outPerson" required></div><div class="field"><label>Catatan</label><input id="outNote"></div>
 </div><div class="actions"><button type="submit">Simpan Barang Keluar</button></div></form>
+<div class="actions" style="margin:12px 0"><button type="button" class="secondary" id="downloadOutgoingExcel">⬇ Download Excel Material Keluar</button></div>
 <div class="tablewrap" style="margin-top:16px"><table><thead><tr><th>Tanggal</th><th>Kode</th><th>Nama Barang</th><th>Jumlah</th><th>Satuan</th><th>Lokasi</th><th>Petugas</th><th>Aksi</th></tr></thead><tbody id="outRows"></tbody></table></div>
 </section>
 <section id="report" class="panel hidden">
@@ -85,6 +88,7 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
 <div class="tablewrap" style="margin-top:16px"><table><thead><tr><th>Ringkasan</th><th>Jumlah</th></tr></thead><tbody id="summaryRows"></tbody></table></div>
 </section>
 </main><footer>VOKSEL ONE · PT HAJE · Catatan tersimpan pada browser/perangkat ini.</footer>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 (()=> {
 const $=id=>document.getElementById(id), KEYS={op:"voksel-one-opname-grid-v1",ret:"voksel-one-return-ledger-v1",out:"voksel-one-outgoing-ledger-v1"},OLD="voksel-one-opname-haje-2026-v4";
@@ -120,6 +124,12 @@ $("outForm").addEventListener("submit",e=>{e.preventDefault();const code=$("outM
 function renderOut(){$("outRows").innerHTML=outRows.length?outRows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+fmt(r.qty)+'</td><td>'+esc(r.unit)+'</td><td>'+esc(r.location)+'</td><td>'+esc(r.person)+'</td><td><button class="danger" data-out-del="'+r.id+'">Hapus</button></td></tr>').join(""):'<tr><td colspan="8" class="empty">Belum ada catatan barang keluar.</td></tr>'}
 $("outRows").addEventListener("click",e=>{const b=e.target.closest("[data-out-del]");if(b&&confirm("Hapus catatan barang keluar?")){outRows=outRows.filter(x=>String(x.id)!==b.dataset.outDel);write(KEYS.out,outRows);renderOut()}});
 function csv(filename,rows){const data=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n"),blob=new Blob(["\ufeff"+data],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url)}
+function downloadExcel(filename,sheetName,rows){if(!window.XLSX){alert("Fitur Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.");return}const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=rows[0].map((h,i)=>({wch:Math.min(32,Math.max(14,String(h).length+3))}));XLSX.utils.book_append_sheet(wb,ws,sheetName);XLSX.writeFile(wb,filename)}
+const outgoingExport=()=>[["No","Tanggal","Kode Material","Nama Material","Jumlah Keluar","Satuan","Lokasi / Proyek","Nama Petugas","Catatan"],...outRows.map((r,i)=>[i+1,r.date,r.code,r.name,r.qty,r.unit,r.location,r.person,r.note])];
+const returnExcelExport=()=>[["No","Tanggal","Arah Return","No Dokumen","Kode Material","Nama Material","Pihak / Lokasi","Jumlah Return","Satuan","Nama Petugas","Alasan","Catatan"],...returns.map((r,i)=>[i+1,r.date,r.direction==="field"?"Lapangan ke Gudang HAJE":"Gudang HAJE ke Supplier",r.doc,r.code,r.name,r.party,r.qty,r.unit,r.person,r.reason,r.note])];
+$("downloadOpExcel").onclick=()=>downloadExcel("VOKSEL-ONE-Stock-Opname.xlsx","Stock Opname",opnameExport());
+$("downloadReturnExcel").onclick=()=>downloadExcel("VOKSEL-ONE-Return-Material.xlsx","Return Material",returnExcelExport());
+$("downloadOutgoingExcel").onclick=()=>downloadExcel("VOKSEL-ONE-Material-Keluar.xlsx","Material Keluar",outgoingExport());
 const opnameExport=()=>[["Kode Material","Nama Barang","Tanggal","Lokasi","Petugas","Stok Sistem","Return Lapangan","Return Supplier","Stok Tersedia","Stok Fisik","Selisih","Status","Satuan"],...opRows.map(r=>{const c=calc(r);return[r.code,r.name,r.date,r.location,r.person,r.systemQty,c.field,c.supplier,c.available,r.physicalQty,c.diff,c.status,r.unit]})];
 const returnExport=()=>[["Tanggal","Arah Return","No Dokumen","Kode Material","Nama Barang","Pihak/Lokasi","Jumlah","Satuan","Petugas","Alasan","Catatan"],...returns.map(r=>[r.date,r.direction==="field"?"Lapangan ke HAJE":"HAJE ke Supplier",r.doc,r.code,r.name,r.party,r.qty,r.unit,r.person,r.reason,r.note])];
 $("exportOp").onclick=()=>csv("VOKSEL-ONE-Stock-Opname.csv",opnameExport());$("exportRet").onclick=()=>csv("VOKSEL-ONE-Riwayat-Return.csv",returnExport());$("exportAll").onclick=()=>csv("VOKSEL-ONE-Rekap-Lengkap.csv",[["DATA STOCK OPNAME"],...opnameExport(),[],["DATA RETURN"],...returnExport()]);
