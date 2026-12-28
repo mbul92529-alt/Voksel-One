@@ -240,7 +240,7 @@ async function syncFromCloud(initial=false){
 }
 function startApp(){
   if(appStarted)return;appStarted=true;
-  initCloud();
+  loadMaterials();renderOp();renderReturns();renderOut();renderSummary();
 }
 async function activateCloudSession(){
   cloudUser=await cloudAccount.get();cloudActive=true;
@@ -332,6 +332,6 @@ const opnameExport=()=>[["Kode Material","Nama Barang","Tanggal","Lokasi","Petug
 const returnExport=()=>[["Tanggal","Arah Return","No Dokumen","Kode Material","Nama Barang","Pihak/Lokasi","Jumlah","Satuan","Petugas","Alasan","Catatan"],...returns.map(r=>[r.date,r.direction==="field"?"Lapangan ke HAJE":"HAJE ke Supplier",r.doc,r.code,r.name,r.party,r.qty,r.unit,r.person,r.reason,r.note])];
 $("exportOp").onclick=()=>downloadExcel("VOKSEL-ONE-Stock-Opname.xlsx","Stock Opname",opnameExport());$("exportRet").onclick=()=>downloadExcel("VOKSEL-ONE-Return-Material.xlsx","Return Material",returnExcelExport());$("exportAll").onclick=()=>{if(!window.XLSX){alert("Fitur Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.");return}try{const wb=XLSX.utils.book_new();for(const [name,rows] of [["Stock Opname",opnameExport()],["Return Material",returnExcelExport()],["Material Keluar",outgoingExport()]]){const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=(rows[0]||[]).map(h=>({wch:Math.min(36,Math.max(14,String(h??"").length+3))}));if(ws["!ref"])ws["!autofilter"]={ref:ws["!ref"]};XLSX.utils.book_append_sheet(wb,ws,name)}XLSX.writeFile(wb,"VOKSEL-ONE-Rekap-Lengkap.xlsx",{bookType:"xlsx",compression:true})}catch(err){console.error(err);alert("Gagal membuat file Excel lengkap: "+(err.message||err))}};
 function renderSummary(){const counts=opRows.reduce((a,r)=>{const s=calc(r).status;a[s]++;return a},{Sesuai:0,Kurang:0,Lebih:0});$("summaryRows").innerHTML=[["Total material opname",opRows.length],["Stok sesuai",counts.Sesuai],["Stok kurang",counts.Kurang],["Stok lebih",counts.Lebih],["Total transaksi return",returns.length],["Return lapangan → HAJE",returns.filter(r=>r.direction==="field").length],["Return HAJE → Supplier",returns.filter(r=>r.direction==="supplier").length],["Catatan barang keluar",outRows.length]].map(r=>"<tr><td>"+esc(r[0])+"</td><td><b>"+fmt(r[1])+"</b></td></tr>").join("")}
-loadMaterials();renderOp();renderReturns();renderOut();renderSummary();
+initCloud();
 })();
 </script></body></html>
