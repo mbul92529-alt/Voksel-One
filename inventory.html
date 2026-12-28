@@ -7,36 +7,34 @@
 :root{--navy:#10243a;--blue:#1769aa;--bg:#f2f5f9;--line:#d9e2ec;--text:#172b3f;--muted:#64748b;--green:#dcfce7;--greenText:#166534;--red:#fee2e2;--redText:#991b1b;--yellow:#fef3c7;--yellowText:#92400e}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
 header{background:linear-gradient(115deg,#0d2035,#173d5b);color:white;padding:15px max(16px,calc((100% - 1500px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:10}.brand{font-size:21px;font-weight:900;letter-spacing:2px}.brand small{display:block;font-size:10px;color:#c4def2;letter-spacing:1.5px}.tag{font-size:11px;border:1px solid #ffffff55;border-radius:30px;padding:7px 11px}
-main{max-width:1540px;margin:25px auto;padding:0 20px}.intro h1{font-size:28px;margin:0;color:var(--navy)}.intro p{margin:5px 0 18px;color:var(--muted)}
+main{max-width:1100px;margin:18px auto;padding:0 16px}.intro h1{font-size:28px;margin:0;color:var(--navy)}.intro p{margin:5px 0 18px;color:var(--muted)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px #10243a0a}.stat{padding:14px 17px}.stat label{font-size:11px;color:var(--muted);font-weight:700}.stat strong{display:block;font-size:25px;color:var(--navy)}
-.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}.tab{background:#e5edf5;color:#24445f;font-weight:800}.tab.active{background:var(--blue);color:white}.panel{padding:18px;margin:13px 0}.panel h2{font-size:17px;color:var(--navy);margin:0 0 14px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}.tab{background:#e5edf5;color:#24445f;font-weight:800}.tab.active{background:var(--blue);color:white}.panel{padding:18px;margin:13px 0}.field input,.field select{min-height:46px;font-size:16px}button{min-height:44px}#addOpname{min-height:52px;font-size:16px;flex:1}.panel h2{font-size:17px;color:var(--navy);margin:0 0 14px}
 .formgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}.field label{display:block;font-size:12px;font-weight:750;margin-bottom:5px;color:#334b61}.field input,.field select,.field textarea,.toolbar input,.toolbar select{width:100%;padding:10px 11px;border:1px solid #ccd8e3;border-radius:8px;background:white;color:#172b3f;font:inherit;min-width:0}.field textarea{min-height:70px}
 button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font:inherit;font-weight:750;cursor:pointer}button:hover{filter:brightness(.94)}button.secondary{background:#eaf0f6;color:#24445f;border:1px solid #d5e0ea}button.danger{background:#b83232}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.toolbar input{flex:1;min-width:180px}.toolbar select{width:auto;min-width:145px}.hint{color:var(--muted);font-size:12px;margin:0 0 12px}
 .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px}table{border-collapse:separate;border-spacing:0;width:100%;min-width:980px}th,td{padding:9px 10px;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;text-align:left;font-size:12px;white-space:nowrap}th{background:#dce8f2;color:#183650;font-size:11px;text-transform:uppercase;position:sticky;top:0;z-index:1}td input,td select{width:100%;min-width:80px;padding:7px;border:1px solid #d5dee7;border-radius:5px;font:inherit}td input[type=number]{width:95px}.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:750}.status{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:850}.ok{background:var(--green);color:var(--greenText)}.minus{background:var(--red);color:var(--redText)}.plus{background:var(--yellow);color:var(--yellowText)}.empty{text-align:center;color:var(--muted);padding:25px}
 .hidden{display:none!important}.right{text-align:right}.small{font-size:11px;color:var(--muted)}footer{text-align:center;color:#718096;font-size:11px;padding:20px}
 @media(max-width:850px){main{padding:0 12px}.stats{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:13px}}
-@media(max-width:520px){header{padding:12px}.brand{font-size:17px}.tag{font-size:9px}.intro h1{font-size:23px}.formgrid{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:11px}.stat strong{font-size:21px}.tab{flex:1;padding:9px 7px;font-size:12px}}
+@media(max-width:520px){header{padding:12px}.brand{font-size:17px}.tag{font-size:9px}.intro h1{font-size:23px}.intro p{font-size:13px}.formgrid{grid-template-columns:1fr;gap:10px}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:20px}.stat label{font-size:10px}.tab{flex:1;padding:12px 7px;font-size:13px}.panel{padding:13px;border-radius:10px}.field label{font-size:13px}.actions{display:grid;grid-template-columns:1fr}.toolbar{display:grid;grid-template-columns:1fr}.toolbar input,.toolbar select{width:100%;min-width:0}.tablewrap{border-radius:7px}#opRows td{font-size:11px}}
 </style></head>
 <body>
 <header><div class="brand">VOKSEL ONE<small>PT HAJE · INVENTORY MANAGEMENT</small></div><span class="tag">STOCK OPNAME SYSTEM</span></header>
 <main>
-<section class="intro"><h1>Stock Opname Material</h1><p>Input cepat untuk petugas lapangan. Pantau stok sistem, stok fisik, return, dan selisih dalam satu tabel.</p></section>
+<section class="intro"><h1>Input Stok Material</h1><p>Isi jumlah barang yang dihitung. Selisih stok akan muncul otomatis.</p></section>
 <section class="stats">
-<div class="stat"><label>MASTER MATERIAL</label><strong id="sMaterials">—</strong></div>
-<div class="stat"><label>BARIS OPNAME</label><strong id="sRows">0</strong></div>
-<div class="stat"><label>MATERIAL SESUAI</label><strong id="sOk">0</strong></div>
+<div class="stat"><label>JUMLAH DATA OPNAME</label><strong id="sRows">0</strong></div>
+<div class="stat"><label>STOK SESUAI</label><strong id="sOk">0</strong></div>
 <div class="stat"><label>ADA SELISIH</label><strong id="sDiff">0</strong></div>
+<div class="stat hidden"><label>MASTER MATERIAL</label><strong id="sMaterials">—</strong></div>
 </section>
 <nav class="tabs">
-<button class="tab active" data-tab="opname">Stock Opname</button>
-<button class="tab" data-tab="return">Return Material</button>
-<button class="tab" data-tab="outgoing">Barang Keluar</button>
-<button class="tab" data-tab="report">Rekap & Export</button>
+<button class="tab active" data-tab="opname">＋ Input Stok</button>
+<button class="tab" data-tab="return">↩ Return Material</button>
 </nav>
 <section id="opname" class="panel">
-<h2>Input Stock Opname</h2>
-<p class="hint">Pilih material, isi stok sistem dan hasil hitung fisik. Selisih dan status akan dihitung otomatis seperti lembar Excel.</p>
+<h2>Form Penghitungan Stok</h2>
+<p class="hint">Lengkapi data berikut, lalu tekan SIMPAN DATA. Kolom bertanda wajib harus diisi.</p>
 <div class="formgrid">
 <div class="field"><label>Periode / Tanggal Opname</label><input id="opDate" type="date"></div>
 <div class="field"><label>Lokasi / Proyek</label><input id="opLocation" placeholder="Contoh: Tropical Villa"></div>
@@ -47,7 +45,7 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
 <div class="field"><label>Stok Fisik (Hasil Hitung)</label><input id="physicalQty" type="number" min="0" step="0.01" placeholder="0"></div>
 <div class="field"><label>Satuan</label><input id="unit" placeholder="Pcs / Batang / Sak / Kg"></div>
 </div>
-<div class="actions"><button id="addOpname">Tambah ke Tabel Opname</button><button class="secondary" id="clearOpForm">Kosongkan Form</button></div>
+<div class="actions"><button id="addOpname">SIMPAN DATA OPNAME</button><button class="secondary" id="clearOpForm">Bersihkan</button></div>
 <div class="toolbar" style="margin-top:18px"><input id="opSearch" placeholder="Cari kode, nama material, atau lokasi..."><select id="opFilter"><option value="">Semua Status</option><option value="Sesuai">Sesuai</option><option value="Kurang">Stok Kurang</option><option value="Lebih">Stok Lebih</option></select><button class="secondary" id="opReset">Reset Filter</button></div>
 <div class="tablewrap"><table><thead><tr><th>No</th><th>Kode Material</th><th>Nama Barang</th><th>Lokasi</th><th>Stok Sistem</th><th>Return Lapangan</th><th>Return Supplier</th><th>Stok Tersedia</th><th>Stok Fisik</th><th>Selisih</th><th>Status</th><th>Satuan</th><th>Aksi</th></tr></thead><tbody id="opRows"><tr><td colspan="13" class="empty">Belum ada data opname. Tambahkan material melalui form di atas.</td></tr></tbody></table></div>
 </section>
