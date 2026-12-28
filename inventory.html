@@ -14,7 +14,7 @@ main{max-width:1100px;margin:18px auto;padding:0 16px}.intro h1{font-size:28px;m
 button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font:inherit;font-weight:750;cursor:pointer}button:hover{filter:brightness(.94)}button.secondary{background:#eaf0f6;color:#24445f;border:1px solid #d5e0ea}button.danger{background:#b83232}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.toolbar input{flex:1;min-width:180px}.toolbar select{width:auto;min-width:145px}.hint{color:var(--muted);font-size:12px;margin:0 0 12px}
 .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px}table{border-collapse:separate;border-spacing:0;width:100%;min-width:980px}th,td{padding:9px 10px;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;text-align:left;font-size:12px;white-space:nowrap}th{background:#dce8f2;color:#183650;font-size:11px;text-transform:uppercase;position:sticky;top:0;z-index:1}td input,td select{width:100%;min-width:80px;padding:7px;border:1px solid #d5dee7;border-radius:5px;font:inherit}td input[type=number]{width:95px}.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:750}.status{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:850}.ok{background:var(--green);color:var(--greenText)}.minus{background:var(--red);color:var(--redText)}.plus{background:var(--yellow);color:var(--yellowText)}.empty{text-align:center;color:var(--muted);padding:25px}
-.hidden{display:none!important}.right{text-align:right}.small{font-size:11px;color:var(--muted)}footer{text-align:center;color:#718096;font-size:11px;padding:20px}
+.material-manager-wide{width:100%;overflow-x:auto}.material-manager-wide table{width:100%;min-width:760px}.material-manager-wide th,.material-manager-wide td{padding:13px 16px;font-size:13px}.material-manager-wide th{font-size:12px}.hidden{display:none!important}.right{text-align:right}.small{font-size:11px;color:var(--muted)}footer{text-align:center;color:#718096;font-size:11px;padding:20px}
 @media(max-width:850px){main{padding:0 12px}.stats{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:13px}}
 @media(max-width:520px){header{padding:12px}.brand{font-size:17px}.tag{font-size:9px}.intro h1{font-size:23px}.intro p{font-size:13px}.formgrid{grid-template-columns:1fr;gap:10px}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:20px}.stat label{font-size:10px}.tab{flex:1;padding:12px 7px;font-size:13px}.panel{padding:13px;border-radius:10px}.field label{font-size:13px}.actions{display:grid;grid-template-columns:1fr}.toolbar{display:grid;grid-template-columns:1fr}.toolbar input,.toolbar select{width:100%;min-width:0}.tablewrap{border-radius:7px}#opRows td{font-size:11px}}
 </style></head>
@@ -32,6 +32,7 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
 <button class="tab active" data-tab="opname">Stock Opname</button>
 <button class="tab" data-tab="outgoing">Catatan Material Keluar</button>
 <button class="tab" data-tab="return">Return Material</button>
+<button class="tab" data-tab="materials">Kelola Material</button>
 <button class="tab" data-tab="report">Rekap & Export</button>
 </nav>
 <section class="panel" style="margin-bottom:14px">
@@ -42,7 +43,12 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
 <div class="field"><label>Satuan</label><input id="newMaterialUnit" placeholder="PCS / Meter / Batang" required maxlength="30"></div>
 </div><div class="actions"><button type="submit">＋ Tambahkan Material</button></div></form>
 <div id="newMaterialResult" class="hint" aria-live="polite"></div>
-<h3 style="margin-top:18px">Daftar Material Aktif</h3><p class="hint">Hapus material yang sudah tidak digunakan. Riwayat transaksi lama tetap tersimpan.</p><div class="tablewrap"><table><thead><tr><th>Kode Material</th><th>Nama Material</th><th>Satuan</th><th>Aksi</th></tr></thead><tbody id="materialManageRows"></tbody></table></div>
+
+</section>
+<section id="materials" class="panel hidden">
+<h2>Kelola Material</h2>
+<p class="hint">Daftar material aktif. Hapus material yang sudah tidak digunakan; riwayat transaksi lama tetap tersimpan. Kode material yang dihapus dapat digunakan kembali saat menambah material baru.</p>
+<div class="material-manager-wide"><div class="tablewrap"><table><thead><tr><th style="width:180px">Kode Material</th><th>Nama Material</th><th style="width:160px">Satuan</th><th style="width:130px">Aksi</th></tr></thead><tbody id="materialManageRows"></tbody></table></div></div>
 </section>
 <section id="opname" class="panel">
 <h2>Form Penghitungan Stok</h2>
@@ -127,7 +133,7 @@ $("materialManageRows").addEventListener("click",e=>{const btn=e.target.closest(
 function opts(list){return '<option value="">Pilih material</option>'+list.map(m=>'<option value="'+esc(m.code)+'">'+esc(m.code+" — "+m.name)+'</option>').join("")}
 function fillMaterialOptions(filter=""){const list=materials.filter(m=>(m.code+" "+m.name).toLowerCase().includes(filter.toLowerCase()));$("materialSelect").innerHTML=opts(list);["retMaterial","outMaterial"].forEach(id=>$(id).innerHTML=opts(materials));renderMaterialManager()}
 $("materialSearch").addEventListener("input",e=>{const old=$("materialSelect").value;fillMaterialOptions(e.target.value);if([...$("materialSelect").options].some(o=>o.value===old))$("materialSelect").value=old});
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["opname","return","outgoing","report"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab));if(b.dataset.tab==="opname")renderOp();if(b.dataset.tab==="return")renderReturns();if(b.dataset.tab==="outgoing")renderOut();if(b.dataset.tab==="report")renderSummary()}));
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["opname","return","outgoing","report","materials"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab));if(b.dataset.tab==="opname")renderOp();if(b.dataset.tab==="return")renderReturns();if(b.dataset.tab==="outgoing")renderOut();if(b.dataset.tab==="report")renderSummary();if(b.dataset.tab==="materials")renderMaterialManager()}));
 function material(code){return materials.find(m=>m.code===code)||{code,name:"Material tidak ditemukan",unit:""}}
 function retTotals(code){return returns.filter(r=>r.code===code).reduce((a,r)=>{if(r.direction==="field")a.field+=num(r.qty);else a.supplier+=num(r.qty);return a},{field:0,supplier:0})}
 function calc(row){const t=retTotals(row.code),available=num(row.systemQty)+t.field-t.supplier,diff=num(row.physicalQty)-available;return{...t,available,diff,status:Math.abs(diff)<0.000001?"Sesuai":diff<0?"Kurang":"Lebih"}}
