@@ -140,6 +140,7 @@ const $=id=>document.getElementById(id), KEYS={op:"voksel-one-opname-grid-v1",re
 const read=(k,def=[])=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(def))}catch{return def}},write=(k,v)=>{localStorage.setItem(k,JSON.stringify(v));if(cloudActive)queueCloudWrite(k,v)};
 let materials=[],opRows=read(KEYS.op),returns=read(KEYS.ret),outRows=read(KEYS.out),editingReturn=null,editingOp=null,editingOut=null,retPhotoData="",outPhotoData="";
 
+const CUSTOM_MATERIALS_KEY="voksel-one-custom-materials-v1",DELETED_MATERIALS_KEY="voksel-one-deleted-material-codes-v1";
 const APPWRITE_ENDPOINT="https://sgp.cloud.appwrite.io/v1",APPWRITE_PROJECT="6b1fb0f9001f5723a5d2",APPWRITE_DATABASE="voksel-one-db",APPWRITE_COLLECTION="inventory_records",APPWRITE_BUCKET="voksel-one-photos";
 const CLOUD_TYPES=[
   {type:"opname",key:KEYS.op,doc:"sync_opname",def:[]},
@@ -277,7 +278,6 @@ sigCanvas.addEventListener("pointerdown",e=>{e.preventDefault();sigDrawing=true;
 sigCanvas.addEventListener("pointermove",e=>{if(!sigDrawing)return;e.preventDefault();const p=sigPoint(e);sigCtx.lineTo(p.x,p.y);sigCtx.stroke();sigHasInk=true});
 function endSig(){sigDrawing=false}sigCanvas.addEventListener("pointerup",endSig);sigCanvas.addEventListener("pointercancel",endSig);
 $("clearOutSignature").addEventListener("click",()=>{sigCtx.clearRect(0,0,sigCanvas.width,sigCanvas.height);sigHasInk=false});
-const CUSTOM_MATERIALS_KEY="voksel-one-custom-materials-v1",DELETED_MATERIALS_KEY="voksel-one-deleted-material-codes-v1";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=n=>Number(n||0),fmt=n=>num(n).toLocaleString("id-ID",{maximumFractionDigits:2});
 function setPhotoPreview(id,data){const img=$(id);if(data){img.src=data;img.classList.remove("hidden")}else{img.removeAttribute("src");img.classList.add("hidden")}}
