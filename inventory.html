@@ -297,15 +297,21 @@ $("cloudLoginForm").addEventListener("submit",async e=>{
   e.preventDefault();const button=$("cloudLoginButton"),error=$("cloudLoginError");
   button.disabled=true;button.textContent="MEMERIKSA AKUN...";error.textContent="";
   try{
-    // Jangan mengirim DELETE sesi untuk pengguna guest; langsung buat sesi email-password.
-    await cloudAccount.createEmailPasswordSession({email:$("cloudEmail").value.trim(),password:$("cloudPassword").value});
+    const credentials={email:$("cloudEmail").value.trim(),password:$("cloudPassword").value};
+    try{await cloudAccount.createEmailPasswordSession(credentials)}
+    catch(firstErr){
+      const firstDetail=cloudErrorText(firstErr);
+      if(!/session is active|session.*active|creation of a session is prohibited/i.test(firstDetail))throw firstErr;
+      try{await cloudAccount.deleteSession({sessionId:"current"})}catch(cleanupErr){console.warn("Pembersihan sesi lama:",cloudErrorText(cleanupErr))}
+      await cloudAccount.createEmailPasswordSession(credentials);
+    }
     await activateCloudSession();
   }catch(err){
     const detail=cloudErrorText(err);
     error.textContent=/failed to fetch|networkerror|load failed/i.test(detail)
       ?"Tidak dapat menghubungi server Appwrite. Periksa internet atau coba jaringan lain. Email dan sandi belum dapat diverifikasi."
       :"Gagal masuk: "+detail;
-    cloudStatus("Server Appwrite tidak terjangkau");
+    cloudStatus("Login gagal · periksa akun atau koneksi");
   }
   finally{button.disabled=false;button.textContent="MASUK KE VOKSEL ONE"}
 });
