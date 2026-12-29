@@ -98,7 +98,7 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
 <section id="return" class="panel hidden">
 <h2>Return Material</h2>
 <p class="hint">Catat material yang kembali dari lapangan ke Gudang HAJE atau material yang dikembalikan HAJE ke supplier. Data bisa diedit dan dihapus.</p>
-<form id="returnForm">
+<form id="returnForm" class="hidden">
 <div class="formgrid">
 <div class="field"><label>Tanggal Return</label><input id="retDate" type="date" required></div>
 <div class="field"><label>Arah Return</label><select id="retDirection" required><option value="field">Lapangan → Gudang HAJE (Tambah Stok)</option><option value="supplier">Gudang HAJE → Supplier (Kurangi Stok)</option></select></div>
@@ -113,6 +113,21 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
 </div>
 <div class="actions"><button type="submit" id="saveReturn">Simpan Return</button><button type="button" class="secondary hidden" id="cancelReturn">Batal Edit</button></div>
 </form>
+<div class="card" id="batchReturnPanel">
+<h3>Input Banyak Material Return Sekaligus</h3>
+<p class="hint">Isi data umum satu kali, lalu tambahkan semua material yang dikembalikan. Klik Simpan Semua Return untuk menyimpan seluruh baris sekaligus.</p>
+<div class="formgrid">
+<div class="field"><label>Tanggal Return</label><input id="batchRetDate" type="date" required></div>
+<div class="field"><label>Arah Return</label><select id="batchRetDirection"><option value="field">Lapangan → Gudang HAJE (Tambah Stok)</option><option value="supplier">Gudang HAJE → Supplier (Kurangi Stok)</option></select></div>
+<div class="field"><label>No. Dokumen</label><input id="batchRetDoc" placeholder="Nomor surat / bukti return"></div>
+<div class="field"><label>Lokasi / Pihak</label><input id="batchRetParty" placeholder="Nama proyek / supplier"></div>
+<div class="field"><label>Nama Petugas</label><input id="batchRetPerson" placeholder="Nama petugas"></div>
+<div class="field"><label>Alasan Return</label><input id="batchRetReason" placeholder="Sisa material / rusak / lainnya"></div>
+<div class="field" style="grid-column:1/-1"><label>Catatan</label><input id="batchRetNote" placeholder="Keterangan tambahan"></div>
+</div>
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Material</th><th>Jumlah Return</th><th>Satuan</th><th>Aksi</th></tr></thead><tbody id="batchRetRows"></tbody></table></div>
+<div class="actions"><button type="button" class="secondary" id="addBatchRetRow">+ Tambah Material</button><button type="button" id="saveBatchRet">Simpan Semua Return</button></div>
+</div>
 <div class="toolbar" style="margin-top:18px"><input id="retSearch" placeholder="Cari material, kode, dokumen, pihak..."><select id="retFilter"><option value="">Semua Arah Return</option><option value="field">Lapangan → HAJE</option><option value="supplier">HAJE → Supplier</option></select><input id="retDateFilter" type="date" title="Filter tanggal" style="max-width:170px"><button class="secondary" id="retReset">Reset Filter</button><span class="small" id="retCount"></span></div>
 <div class="actions" style="margin:12px 0"><button type="button" class="secondary" id="downloadReturnExcel">⬇ Download Excel Return Material</button></div>
 <div class="tablewrap"><table><thead><tr><th>No</th><th>Tanggal</th><th>Arah Return</th><th>No. Dokumen</th><th>Kode</th><th>Nama Barang</th><th>Pihak / Lokasi</th><th>Jumlah</th><th>Satuan</th><th>Petugas</th><th>Alasan / Catatan</th><th>Foto Bukti</th><th>Aksi</th></tr></thead><tbody id="retRows"><tr><td colspan="12" class="empty">Belum ada data return.</td></tr></tbody></table></div>
@@ -351,11 +366,40 @@ function renderOp(){const q=$("opSearch").value.toLowerCase(),filter=$("opFilter
 $("opRows").addEventListener("change",e=>{const input=e.target.closest("[data-op-field]");if(!input)return;const row=opRows.find(x=>String(x.id)===input.dataset.id);if(!row)return;row[input.dataset.opField]=num(input.value);write(KEYS.op,opRows);renderOp()});
 $("opRows").addEventListener("click",e=>{const ed=e.target.closest("[data-op-edit]");if(ed){const r=opRows.find(x=>String(x.id)===ed.dataset.opEdit);if(!r)return;$("materialSearch").value="";fillMaterialOptions("",false);$("materialSelect").value=r.code;setOpPicker();$("opDate").value=r.date;$("opLocation").value=r.location;$("opBlock").value=r.block||"";$("opHouse").value=r.houseNo||"";$("opPerson").value=r.person;$("systemQty").value=r.systemQty;$("physicalQty").value=r.physicalQty;$("unit").value=r.unit;editingOp=r.id;$("addOpname").textContent="Simpan Perubahan";$("opDate").scrollIntoView({behavior:"smooth",block:"center"});return}const del=e.target.closest("[data-op-del]");if(del&&confirm("Hapus baris opname ini?")){opRows=opRows.filter(x=>String(x.id)!==del.dataset.opDel);write(KEYS.op,opRows);renderOp()}});
 ["opSearch","opFilter"].forEach(id=>$(id).addEventListener("input",renderOp));$("opReset").onclick=()=>{$("opSearch").value="";$("opFilter").value="";renderOp()};
-function resetReturn(){editingReturn=null;retPhotoData="";$("returnForm").reset();fillMaterialOptions("",false);setRetPicker();setPhotoPreview("retPhotoPreview","");$("retDate").value=today;$("saveReturn").textContent="Simpan Return";$("cancelReturn").classList.add("hidden")}
+function resetReturn(){editingReturn=null;retPhotoData="";$("returnForm").reset();$("returnForm").classList.add("hidden");$("batchReturnPanel").classList.remove("hidden");fillMaterialOptions("",false);setRetPicker();setPhotoPreview("retPhotoPreview","");$("retDate").value=today;$("saveReturn").textContent="Simpan Return";$("cancelReturn").classList.add("hidden")}
 $("cancelReturn").onclick=resetReturn;
 $("returnForm").addEventListener("submit",e=>{e.preventDefault();const code=$("retMaterial").value;if(!code)return alert("Pilih material return.");const data={date:$("retDate").value,direction:$("retDirection").value,doc:$("retDoc").value.trim(),party:$("retParty").value.trim(),code,name:material(code).name,qty:num($("retQty").value),unit:$("retUnit").value.trim()||material(code).unit||"Unit",person:$("retPerson").value.trim(),reason:$("retReason").value.trim(),note:$("retNote").value.trim(),photo:retPhotoData||returns.find(x=>x.id===editingReturn)?.photo||""};if(data.qty<=0)return alert("Jumlah return harus lebih dari nol.");if(editingReturn!==null)returns=returns.map(x=>x.id===editingReturn?{...x,...data}:x);else returns.unshift({id:Date.now(),...data});write(KEYS.ret,returns);resetReturn();renderReturns();renderOp();alert("Data return berhasil disimpan.")});
+function addBatchRetRow(){
+ const tr=document.createElement("tr");
+ tr.innerHTML='<td><input class="batch-ret-material" list="materialChoices" placeholder="Ketik kode / nama material..." autocomplete="off" style="min-width:210px"></td><td><input class="batch-ret-qty" type="number" min="0.01" step="0.01" placeholder="Jumlah" style="min-width:100px"></td><td><input class="batch-ret-unit" placeholder="Satuan" style="min-width:90px"></td><td><button type="button" class="danger">Hapus</button></td>';
+ tr.querySelector("button").addEventListener("click",()=>{tr.remove();if(!$("batchRetRows").children.length)addBatchRetRow()});
+ const picker=tr.querySelector(".batch-ret-material"),unit=tr.querySelector(".batch-ret-unit");
+ const sync=()=>{const v=picker.value.trim().toLowerCase();const m=materials.find(x=>(x.code+" — "+x.name).toLowerCase()===v||x.code.toLowerCase()===v||x.name.toLowerCase()===v);if(m&&m.unit)unit.value=m.unit};
+ picker.addEventListener("input",sync);picker.addEventListener("change",sync);
+ $("batchRetRows").appendChild(tr);
+}
+$("addBatchRetRow").addEventListener("click",addBatchRetRow);
+$("saveBatchRet").addEventListener("click",()=>{
+ const date=$("batchRetDate").value,person=$("batchRetPerson").value.trim();
+ if(!date||!person)return alert("Tanggal return dan nama petugas wajib diisi.");
+ const rows=[...$("batchRetRows").querySelectorAll("tr")].map(tr=>{
+  const raw=tr.querySelector(".batch-ret-material").value.trim().toLowerCase();
+  const m=materials.find(x=>(x.code+" — "+x.name).toLowerCase()===raw||x.code.toLowerCase()===raw||x.name.toLowerCase()===raw);
+  return {m,qty:num(tr.querySelector(".batch-ret-qty").value),unit:tr.querySelector(".batch-ret-unit").value.trim()};
+ });
+ const invalid=rows.findIndex(x=>!x.m||x.qty<=0);
+ if(invalid>=0)return alert("Periksa baris "+(invalid+1)+": pilih material yang valid dan isi jumlah return.");
+ if(!rows.length)return alert("Tambahkan minimal satu material.");
+ const stamp=Date.now(),common={date,direction:$("batchRetDirection").value,doc:$("batchRetDoc").value.trim(),party:$("batchRetParty").value.trim(),person,reason:$("batchRetReason").value.trim(),note:$("batchRetNote").value.trim()};
+ const records=rows.map((x,i)=>({id:stamp+i,...common,code:x.m.code,name:x.m.name,qty:x.qty,unit:x.unit||x.m.unit||"Unit",photo:""}));
+ returns=[...records,...returns];write(KEYS.ret,returns);renderReturns();renderOp();
+ ["batchRetDoc","batchRetParty","batchRetReason","batchRetNote"].forEach(id=>$(id).value="");
+ $("batchRetRows").innerHTML="";addBatchRetRow();
+ alert(records.length+" material return berhasil disimpan sekaligus.");
+});
+$("batchRetDate").value=today;addBatchRetRow();
 function renderReturns(){const q=$("retSearch").value.toLowerCase(),dir=$("retFilter").value,date=$("retDateFilter").value;const list=returns.filter(r=>(!q||[r.date,r.doc,r.party,r.code,r.name,r.person,r.reason,r.note].join(" ").toLowerCase().includes(q))&&(!dir||r.direction===dir)&&(!date||r.date===date));$("retCount").textContent=list.length+" dari "+returns.length+" data";$("retRows").innerHTML=list.length?list.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.date)+'</td><td>'+(r.direction==="field"?"Lapangan → HAJE":"HAJE → Supplier")+'</td><td>'+esc(r.doc||"—")+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.party||"—")+'</td><td>'+fmt(r.qty)+'</td><td>'+esc(r.unit)+'</td><td>'+esc(r.person||"—")+'</td><td>'+esc([r.reason,r.note].filter(Boolean).join(" · ")||"—")+'</td><td>'+(r.photo?'<button type="button" class="secondary" data-photo-view="'+esc(r.photo)+'">Lihat Foto</button>':"—")+'</td><td><button class="secondary" data-ret-edit="'+r.id+'">Edit</button> <button class="danger" data-ret-del="'+r.id+'">Hapus</button></td></tr>').join(""):'<tr><td colspan="13" class="empty">Belum ada data return yang cocok.</td></tr>'}
-$("retRows").addEventListener("click",e=>{const pv=e.target.closest("[data-photo-view]");if(pv){const w=window.open();if(w){const im=w.document.createElement("img");im.src=pv.dataset.photoView;im.style="max-width:100%;height:auto";w.document.body.appendChild(im)}return}const ed=e.target.closest("[data-ret-edit]");if(ed){const r=returns.find(x=>String(x.id)===ed.dataset.retEdit);if(!r)return;$("retMaterialPicker").value="";fillMaterialOptions("",false);editingReturn=r.id;retPhotoData=r.photo||"";setPhotoPreview("retPhotoPreview",retPhotoData);Object.entries({retDate:r.date,retDirection:r.direction,retDoc:r.doc,retParty:r.party,retMaterial:r.code,retQty:r.qty,retUnit:r.unit,retPerson:r.person,retReason:r.reason,retNote:r.note}).forEach(([id,v])=>$(id).value=v??"");$("saveReturn").textContent="Simpan Perubahan";$("cancelReturn").classList.remove("hidden");$("retMaterialPicker").value=material(r.code).code+" — "+material(r.code).name;$("returnForm").scrollIntoView({behavior:"smooth"});return}const del=e.target.closest("[data-ret-del]");if(del&&confirm("Hapus data return ini? Stok tersedia akan dihitung ulang.")){returns=returns.filter(x=>String(x.id)!==del.dataset.retDel);write(KEYS.ret,returns);renderReturns();renderOp()}});
+$("retRows").addEventListener("click",e=>{const pv=e.target.closest("[data-photo-view]");if(pv){const w=window.open();if(w){const im=w.document.createElement("img");im.src=pv.dataset.photoView;im.style="max-width:100%;height:auto";w.document.body.appendChild(im)}return}const ed=e.target.closest("[data-ret-edit]");if(ed){const r=returns.find(x=>String(x.id)===ed.dataset.retEdit);if(!r)return;$("retMaterialPicker").value="";fillMaterialOptions("",false);editingReturn=r.id;retPhotoData=r.photo||"";$("returnForm").classList.remove("hidden");$("batchReturnPanel").classList.add("hidden");setPhotoPreview("retPhotoPreview",retPhotoData);Object.entries({retDate:r.date,retDirection:r.direction,retDoc:r.doc,retParty:r.party,retMaterial:r.code,retQty:r.qty,retUnit:r.unit,retPerson:r.person,retReason:r.reason,retNote:r.note}).forEach(([id,v])=>$(id).value=v??"");$("saveReturn").textContent="Simpan Perubahan";$("cancelReturn").classList.remove("hidden");$("retMaterialPicker").value=material(r.code).code+" — "+material(r.code).name;$("returnForm").scrollIntoView({behavior:"smooth"});return}const del=e.target.closest("[data-ret-del]");if(del&&confirm("Hapus data return ini? Stok tersedia akan dihitung ulang.")){returns=returns.filter(x=>String(x.id)!==del.dataset.retDel);write(KEYS.ret,returns);renderReturns();renderOp()}});
 ["retSearch","retFilter","retDateFilter"].forEach(id=>$(id).addEventListener("input",renderReturns));$("retReset").onclick=()=>{$("retSearch").value="";$("retFilter").value="";$("retDateFilter").value="";renderReturns()};
 
 function addBatchOutRow(){
