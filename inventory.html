@@ -130,6 +130,16 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
 </div>
 <div class="toolbar" style="margin-top:18px"><input id="retSearch" placeholder="Cari material, kode, dokumen, pihak..."><select id="retFilter"><option value="">Semua Arah Return</option><option value="field">Lapangan → HAJE</option><option value="supplier">HAJE → Supplier</option></select><input id="retDateFilter" type="date" title="Filter tanggal" style="max-width:170px"><button class="secondary" id="retReset">Reset Filter</button><span class="small" id="retCount"></span></div>
 <div class="actions" style="margin:12px 0"><button type="button" class="secondary" id="downloadReturnExcel">⬇ Download Excel Return Material</button></div>
+<div class="panel" style="margin:12px 0;padding:14px;border:1px solid var(--line,#ccd8e3)">
+<h3>Rumus SUM Otomatis Material Return</h3>
+<p class="hint">Jumlah return dijumlahkan otomatis per material untuk tanggal dan bulan yang dipilih. Arah return dipisahkan agar return dari lapangan dan return ke supplier tidak tercampur.</p>
+<div class="formgrid"><div class="field"><label>Rekap Per Hari</label><input id="retSumDate" type="date"></div><div class="field"><label>Rekap Per Bulan</label><input id="retSumMonth" type="month"></div></div>
+<h4>Rekap Harian</h4>
+<div class="tablewrap"><table><thead><tr><th>Kode</th><th>Nama Material</th><th>Arah Return</th><th>Total Return</th><th>Satuan</th></tr></thead><tbody id="retDailySumRows"></tbody><tfoot><tr><th colspan="3">TOTAL QTY HARIAN</th><th id="retDailyGrandTotal">0</th><th></th></tr></tfoot></table></div>
+<h4 style="margin-top:16px">Rekap Bulanan</h4>
+<div class="tablewrap"><table><thead><tr><th>Kode</th><th>Nama Material</th><th>Arah Return</th><th>Total Return</th><th>Satuan</th></tr></thead><tbody id="retMonthlySumRows"></tbody><tfoot><tr><th colspan="3">TOTAL QTY BULANAN</th><th id="retMonthlyGrandTotal">0</th><th></th></tr></tfoot></table></div>
+<div class="actions" style="margin-top:10px"><button type="button" class="secondary" id="downloadRetDailySum">⬇ Excel Rekap Harian Return</button><button type="button" class="secondary" id="downloadRetMonthlySum">⬇ Excel Rekap Bulanan Return</button></div>
+</div>
 <div class="tablewrap"><table><thead><tr><th>No</th><th>Tanggal</th><th>Arah Return</th><th>No. Dokumen</th><th>Kode</th><th>Nama Barang</th><th>Pihak / Lokasi</th><th>Jumlah</th><th>Satuan</th><th>Petugas</th><th>Alasan / Catatan</th><th>Foto Bukti</th><th>Aksi</th></tr></thead><tbody id="retRows"><tr><td colspan="12" class="empty">Belum ada data return.</td></tr></tbody></table></div>
 </section>
 <section id="outgoing" class="panel hidden">
@@ -398,7 +408,27 @@ $("saveBatchRet").addEventListener("click",()=>{
  alert(records.length+" material return berhasil disimpan sekaligus.");
 });
 $("batchRetDate").value=today;addBatchRetRow();
-function renderReturns(){const q=$("retSearch").value.toLowerCase(),dir=$("retFilter").value,date=$("retDateFilter").value;const list=returns.filter(r=>(!q||[r.date,r.doc,r.party,r.code,r.name,r.person,r.reason,r.note].join(" ").toLowerCase().includes(q))&&(!dir||r.direction===dir)&&(!date||r.date===date));$("retCount").textContent=list.length+" dari "+returns.length+" data";$("retRows").innerHTML=list.length?list.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.date)+'</td><td>'+(r.direction==="field"?"Lapangan → HAJE":"HAJE → Supplier")+'</td><td>'+esc(r.doc||"—")+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.party||"—")+'</td><td>'+fmt(r.qty)+'</td><td>'+esc(r.unit)+'</td><td>'+esc(r.person||"—")+'</td><td>'+esc([r.reason,r.note].filter(Boolean).join(" · ")||"—")+'</td><td>'+(r.photo?'<button type="button" class="secondary" data-photo-view="'+esc(r.photo)+'">Lihat Foto</button>':"—")+'</td><td><button class="secondary" data-ret-edit="'+r.id+'">Edit</button> <button class="danger" data-ret-del="'+r.id+'">Hapus</button></td></tr>').join(""):'<tr><td colspan="13" class="empty">Belum ada data return yang cocok.</td></tr>'}
+function returnSums(period){
+ const grouped=new Map();
+ returns.filter(r=>period==="day"?r.date===$("retSumDate").value:String(r.date||"").slice(0,7)===$("retSumMonth").value).forEach(r=>{
+  const direction=r.direction||"field",key=String(r.code||r.name)+"|"+direction,cur=grouped.get(key)||{code:r.code||"",name:r.name||"",direction,qty:0,unit:r.unit||""};
+  cur.qty+=num(r.qty);if(!cur.unit)cur.unit=r.unit||"";grouped.set(key,cur);
+ });
+ return [...grouped.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name),"id")||a.direction.localeCompare(b.direction));
+}
+function renderReturnSums(){
+ const draw=(period,bodyId,totalId)=>{
+  const rows=returnSums(period),total=rows.reduce((a,r)=>a+r.qty,0);
+  $(bodyId).innerHTML=rows.length?rows.map(r=>'<tr><td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+(r.direction==="field"?"Lapangan → HAJE":"HAJE → Supplier")+'</td><td class="num">'+fmt(r.qty)+'</td><td>'+esc(r.unit)+'</td></tr>').join(""):'<tr><td colspan="5" class="empty">Belum ada data pada periode ini.</td></tr>';
+  $(totalId).textContent=fmt(total);
+ };
+ draw("day","retDailySumRows","retDailyGrandTotal");draw("month","retMonthlySumRows","retMonthlyGrandTotal");
+}
+$("retSumDate").value=today;$("retSumMonth").value=today.slice(0,7);
+$("retSumDate").addEventListener("change",renderReturnSums);$("retSumMonth").addEventListener("change",renderReturnSums);
+$("downloadRetDailySum").onclick=()=>{const rows=returnSums("day");downloadExcel("VOKSEL-ONE-Rekap-Harian-Return-"+$("retSumDate").value+".xlsx","Rekap Harian Return",[["Tanggal","Kode Material","Nama Material","Arah Return","Total Return","Satuan"],...rows.map(r=>[$("retSumDate").value,r.code,r.name,r.direction==="field"?"Lapangan ke HAJE":"HAJE ke Supplier",r.qty,r.unit]),["","","","TOTAL",rows.reduce((a,r)=>a+r.qty,0),""]])};
+$("downloadRetMonthlySum").onclick=()=>{const rows=returnSums("month");downloadExcel("VOKSEL-ONE-Rekap-Bulanan-Return-"+$("retSumMonth").value+".xlsx","Rekap Bulanan Return",[["Bulan","Kode Material","Nama Material","Arah Return","Total Return","Satuan"],...rows.map(r=>[$("retSumMonth").value,r.code,r.name,r.direction==="field"?"Lapangan ke HAJE":"HAJE ke Supplier",r.qty,r.unit]),["","","","TOTAL",rows.reduce((a,r)=>a+r.qty,0),""]])};
+function renderReturns(){renderReturnSums();const q=$("retSearch").value.toLowerCase(),dir=$("retFilter").value,date=$("retDateFilter").value;const list=returns.filter(r=>(!q||[r.date,r.doc,r.party,r.code,r.name,r.person,r.reason,r.note].join(" ").toLowerCase().includes(q))&&(!dir||r.direction===dir)&&(!date||r.date===date));$("retCount").textContent=list.length+" dari "+returns.length+" data";$("retRows").innerHTML=list.length?list.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.date)+'</td><td>'+(r.direction==="field"?"Lapangan → HAJE":"HAJE → Supplier")+'</td><td>'+esc(r.doc||"—")+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.party||"—")+'</td><td>'+fmt(r.qty)+'</td><td>'+esc(r.unit)+'</td><td>'+esc(r.person||"—")+'</td><td>'+esc([r.reason,r.note].filter(Boolean).join(" · ")||"—")+'</td><td>'+(r.photo?'<button type="button" class="secondary" data-photo-view="'+esc(r.photo)+'">Lihat Foto</button>':"—")+'</td><td><button class="secondary" data-ret-edit="'+r.id+'">Edit</button> <button class="danger" data-ret-del="'+r.id+'">Hapus</button></td></tr>').join(""):'<tr><td colspan="13" class="empty">Belum ada data return yang cocok.</td></tr>'}
 $("retRows").addEventListener("click",e=>{const pv=e.target.closest("[data-photo-view]");if(pv){const w=window.open();if(w){const im=w.document.createElement("img");im.src=pv.dataset.photoView;im.style="max-width:100%;height:auto";w.document.body.appendChild(im)}return}const ed=e.target.closest("[data-ret-edit]");if(ed){const r=returns.find(x=>String(x.id)===ed.dataset.retEdit);if(!r)return;$("retMaterialPicker").value="";fillMaterialOptions("",false);editingReturn=r.id;retPhotoData=r.photo||"";$("returnForm").classList.remove("hidden");$("batchReturnPanel").classList.add("hidden");setPhotoPreview("retPhotoPreview",retPhotoData);Object.entries({retDate:r.date,retDirection:r.direction,retDoc:r.doc,retParty:r.party,retMaterial:r.code,retQty:r.qty,retUnit:r.unit,retPerson:r.person,retReason:r.reason,retNote:r.note}).forEach(([id,v])=>$(id).value=v??"");$("saveReturn").textContent="Simpan Perubahan";$("cancelReturn").classList.remove("hidden");$("retMaterialPicker").value=material(r.code).code+" — "+material(r.code).name;$("returnForm").scrollIntoView({behavior:"smooth"});return}const del=e.target.closest("[data-ret-del]");if(del&&confirm("Hapus data return ini? Stok tersedia akan dihitung ulang.")){returns=returns.filter(x=>String(x.id)!==del.dataset.retDel);write(KEYS.ret,returns);renderReturns();renderOp()}});
 ["retSearch","retFilter","retDateFilter"].forEach(id=>$(id).addEventListener("input",renderReturns));$("retReset").onclick=()=>{$("retSearch").value="";$("retFilter").value="";$("retDateFilter").value="";renderReturns()};
 
