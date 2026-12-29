@@ -257,6 +257,8 @@ $("cloudLoginForm").addEventListener("submit",async e=>{
   e.preventDefault();const button=$("cloudLoginButton"),error=$("cloudLoginError");
   button.disabled=true;button.textContent="MEMERIKSA AKUN...";error.textContent="";
   try{
+    // Pastikan tidak ada sesi Appwrite lama yang masih aktif sebelum membuat sesi baru.
+    try{await cloudAccount.deleteSession({sessionId:"current"})}catch(cleanupErr){console.info("Tidak ada sesi lama yang perlu diakhiri:",cleanupErr.message||cleanupErr)}
     await cloudAccount.createEmailPasswordSession({email:$("cloudEmail").value.trim(),password:$("cloudPassword").value});
     await activateCloudSession();
   }catch(err){error.textContent="Gagal masuk: "+cloudErrorText(err);cloudStatus("Belum terhubung")}
