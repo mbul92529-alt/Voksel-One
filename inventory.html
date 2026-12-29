@@ -247,11 +247,17 @@ function startApp(){
 async function activateCloudSession(){
   cloudUser=await cloudAccount.get();cloudActive=true;
   $("cloudLogin").classList.add("hidden");
-  cloudStatus("Mengambil data cloud...");
-  await syncFromCloud(true);
+  cloudStatus("Login berhasil · mengambil data cloud...");
   startApp();
   if(cloudPoll)clearInterval(cloudPoll);
-  cloudPoll=setInterval(()=>syncFromCloud(false).catch(err=>{console.error(err);cloudStatus("Sinkron tertunda")}),5000);
+  cloudPoll=setInterval(()=>syncFromCloud(false).catch(err=>{console.error(err);cloudStatus("Sinkron tertunda · periksa koneksi")}),5000);
+  try{
+    await syncFromCloud(true);
+  }catch(err){
+    console.error("Sinkronisasi awal Appwrite gagal:",err);
+    cloudStatus("Login berhasil · sinkron gagal");
+    alert("Login berhasil, tetapi data cloud belum dapat dimuat. Periksa koneksi Appwrite lalu muat ulang halaman.\n\nDetail: "+cloudErrorText(err));
+  }
 }
 $("cloudLoginForm").addEventListener("submit",async e=>{
   e.preventDefault();const button=$("cloudLoginButton"),error=$("cloudLoginError");
@@ -261,7 +267,13 @@ $("cloudLoginForm").addEventListener("submit",async e=>{
     try{await cloudAccount.deleteSession({sessionId:"current"})}catch(cleanupErr){console.info("Tidak ada sesi lama yang perlu diakhiri:",cleanupErr.message||cleanupErr)}
     await cloudAccount.createEmailPasswordSession({email:$("cloudEmail").value.trim(),password:$("cloudPassword").value});
     await activateCloudSession();
-  }catch(err){error.textContent="Gagal masuk: "+cloudErrorText(err);cloudStatus("Belum terhubung")}
+  }catch(err){
+    const detail=cloudErrorText(err);
+    error.textContent=/failed to fetch|networkerror|load failed/i.test(detail)
+      ?"Tidak dapat menghubungi server Appwrite. Periksa internet atau coba jaringan lain. Email dan sandi belum dapat diverifikasi."
+      :"Gagal masuk: "+detail;
+    cloudStatus("Server Appwrite tidak terjangkau");
+  }
   finally{button.disabled=false;button.textContent="MASUK KE VOKSEL ONE"}
 });
 $("logoutBtn").addEventListener("click",async()=>{
