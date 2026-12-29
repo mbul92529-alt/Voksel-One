@@ -297,20 +297,20 @@ $("cloudLoginForm").addEventListener("submit",async e=>{
   e.preventDefault();const button=$("cloudLoginButton"),error=$("cloudLoginError");
   button.disabled=true;button.textContent="MEMERIKSA AKUN...";error.textContent="";
   try{
-    const credentials={email:$("cloudEmail").value.trim(),password:$("cloudPassword").value};
-    try{await cloudAccount.createEmailPasswordSession(credentials)}
-    catch(firstErr){
-      const firstDetail=cloudErrorText(firstErr);
-      if(!/session is active|session.*active|creation of a session is prohibited/i.test(firstDetail))throw firstErr;
-      try{await cloudAccount.deleteSession({sessionId:"current"})}catch(cleanupErr){console.warn("Pembersihan sesi lama:",cloudErrorText(cleanupErr))}
+    // Gunakan sesi yang masih aktif agar refresh tidak membuat permintaan login baru.
+    try{await cloudAccount.get();await activateCloudSession()}
+    catch(sessionErr){
+      const credentials={email:$("cloudEmail").value.trim(),password:$("cloudPassword").value};
       await cloudAccount.createEmailPasswordSession(credentials);
+      await activateCloudSession();
     }
-    await activateCloudSession();
   }catch(err){
     const detail=cloudErrorText(err);
-    error.textContent=/failed to fetch|networkerror|load failed/i.test(detail)
-      ?"Tidak dapat menghubungi server Appwrite. Periksa internet atau coba jaringan lain. Email dan sandi belum dapat diverifikasi."
-      :"Gagal masuk: "+detail;
+    error.textContent=/rate limit|general_rate_limit_exceeded|429/i.test(detail)
+      ?"Appwrite membatasi login sementara karena terlalu banyak percobaan. Jangan tekan Masuk berulang kali. Tunggu hingga batas dibuka kembali, lalu coba sekali."
+      :/failed to fetch|networkerror|load failed/i.test(detail)
+        ?"Tidak dapat menghubungi server Appwrite. Periksa internet atau coba jaringan lain."
+        :"Gagal masuk: "+detail;
     cloudStatus("Login gagal · periksa akun atau koneksi");
   }
   finally{button.disabled=false;button.textContent="MASUK KE VOKSEL ONE"}
@@ -321,10 +321,16 @@ $("logoutBtn").addEventListener("click",async()=>{
   location.reload();
 });
 async function initCloud(){
-  try{await cloudAccount.get();await cloudAccount.deleteSession({sessionId:"current"})}catch(err){console.info("Tidak ada sesi aktif untuk diakhiri:",err.message||err)}
   cloudActive=false;
-  $("cloudLogin").classList.remove("hidden");
-  cloudStatus("Silakan masuk");
+  try{
+    // Pertahankan sesi perangkat yang sudah login; jangan paksa login ulang setiap refresh.
+    await cloudAccount.get();
+    await activateCloudSession();
+  }catch(err){
+    console.info("Belum ada sesi aktif:",err.message||err);
+    $("cloudLogin").classList.remove("hidden");
+    cloudStatus("Silakan masuk");
+  }
 }
 
 const today=new Date().toISOString().slice(0,10);["opDate","retDate","outDate"].forEach(id=>$(id).value=today);
