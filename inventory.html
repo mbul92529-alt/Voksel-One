@@ -184,7 +184,10 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 (()=> {
-const $=id=>document.getElementById(id), KEYS={op:"voksel-one-opname-grid-v1",ret:"voksel-one-return-ledger-v1",out:"voksel-one-outgoing-ledger-v1"},OLD="voksel-one-opname-haje-2026-v4";
+const $=id=>document.getElementById(id);
+// Pasang handler tombol mata sejak awal agar tetap aktif meskipun inisialisasi modul lain gagal.
+(()=>{const b=$("toggleCloudPassword"),i=$("cloudPassword");if(b&&i){b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();const show=i.type==="password";i.type=show?"text":"password";b.textContent=show?"🙈":"👁";b.setAttribute("aria-label",show?"Sembunyikan password":"Tampilkan password");b.setAttribute("aria-pressed",String(show));});}})();
+const KEYS={op:"voksel-one-opname-grid-v1",ret:"voksel-one-return-ledger-v1",out:"voksel-one-outgoing-ledger-v1"},OLD="voksel-one-opname-haje-2026-v4";
 const read=(k,def=[])=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(def))}catch{return def}},write=(k,v)=>{localStorage.setItem(k,JSON.stringify(v));if(cloudActive)queueCloudWrite(k,v)};
 let materials=[],opRows=read(KEYS.op),returns=read(KEYS.ret),outRows=read(KEYS.out),editingReturn=null,editingOp=null,editingOut=null,retPhotoData=[],outPhotoData=[],opPhotoData=[],batchRetPhotoData=[],batchOutPhotoData=[];
 
@@ -310,8 +313,7 @@ $("cloudLoginForm").addEventListener("submit",async e=>{
   e.preventDefault();const button=$("cloudLoginButton"),error=$("cloudLoginError");
   button.disabled=true;button.textContent="MEMERIKSA AKUN...";error.textContent="";
   try{
-    // Pastikan tidak ada sesi Appwrite lama yang masih aktif sebelum membuat sesi baru.
-    try{await cloudAccount.deleteSession({sessionId:"current"})}catch(cleanupErr){console.info("Tidak ada sesi lama yang perlu diakhiri:",cleanupErr.message||cleanupErr)}
+    // Jangan mengirim DELETE sesi untuk pengguna guest; langsung buat sesi email-password.
     await cloudAccount.createEmailPasswordSession({email:$("cloudEmail").value.trim(),password:$("cloudPassword").value});
     await activateCloudSession();
   }catch(err){
@@ -329,7 +331,7 @@ $("logoutBtn").addEventListener("click",async()=>{
   location.reload();
 });
 async function initCloud(){
-  try{await cloudAccount.deleteSession({sessionId:"current"})}catch(err){console.info("Tidak ada sesi aktif untuk diakhiri:",err.message||err)}
+  try{await cloudAccount.get();await cloudAccount.deleteSession({sessionId:"current"})}catch(err){console.info("Tidak ada sesi aktif untuk diakhiri:",err.message||err)}
   cloudActive=false;
   $("cloudLogin").classList.remove("hidden");
   cloudStatus("Silakan masuk");
@@ -510,7 +512,7 @@ const opnameExport=()=>[["Kode Material","Nama Barang","Tanggal","Lokasi","Blok"
 const returnExport=()=>[["Tanggal","Arah Return","No Dokumen","Kode Material","Nama Barang","Pihak/Lokasi","Jumlah","Satuan","Petugas","Alasan","Catatan"],...returns.map(r=>[r.date,r.direction==="field"?"Lapangan ke HAJE":"HAJE ke Supplier",r.doc,r.code,r.name,r.party,r.qty,r.unit,r.person,r.reason,r.note])];
 $("exportOp").onclick=()=>downloadExcel("VOKSEL-ONE-Stock-Opname.xlsx","Stock Opname",opnameExport());$("exportRet").onclick=()=>downloadExcel("VOKSEL-ONE-Return-Material.xlsx","Return Material",returnExcelExport());$("exportAll").onclick=()=>{if(!window.XLSX){alert("Fitur Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.");return}try{const wb=XLSX.utils.book_new();for(const [name,rows] of [["Stock Opname",opnameExport()],["Return Material",returnExcelExport()],["Material Keluar",outgoingExport()]]){const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=(rows[0]||[]).map(h=>({wch:Math.min(36,Math.max(14,String(h??"").length+3))}));if(ws["!ref"])ws["!autofilter"]={ref:ws["!ref"]};XLSX.utils.book_append_sheet(wb,ws,name)}XLSX.writeFile(wb,"VOKSEL-ONE-Rekap-Lengkap.xlsx",{bookType:"xlsx",compression:true})}catch(err){console.error(err);alert("Gagal membuat file Excel lengkap: "+(err.message||err))}};
 function renderSummary(){const counts=opRows.reduce((a,r)=>{const s=calc(r).status;a[s]++;return a},{Sesuai:0,Kurang:0,Lebih:0});$("summaryRows").innerHTML=[["Total material opname",opRows.length],["Stok sesuai",counts.Sesuai],["Stok kurang",counts.Kurang],["Stok lebih",counts.Lebih],["Total transaksi return",returns.length],["Return lapangan → HAJE",returns.filter(r=>r.direction==="field").length],["Return HAJE → Supplier",returns.filter(r=>r.direction==="supplier").length],["Catatan barang keluar",outRows.length]].map(r=>"<tr><td>"+esc(r[0])+"</td><td><b>"+fmt(r[1])+"</b></td></tr>").join("")}
-const passwordToggle=$("toggleCloudPassword"),passwordInput=$("cloudPassword");passwordToggle.addEventListener("click",()=>{const show=passwordInput.type==="password";passwordInput.type=show?"text":"password";passwordToggle.textContent=show?"🙈":"👁";passwordToggle.setAttribute("aria-label",show?"Sembunyikan password":"Tampilkan password");passwordToggle.setAttribute("aria-pressed",String(show));});
+// Handler tombol mata sudah dipasang di awal script.
 initCloud();
 })();
 </script></body></html>
