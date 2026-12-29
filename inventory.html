@@ -118,7 +118,21 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
 <div class="tablewrap"><table><thead><tr><th>No</th><th>Tanggal</th><th>Arah Return</th><th>No. Dokumen</th><th>Kode</th><th>Nama Barang</th><th>Pihak / Lokasi</th><th>Jumlah</th><th>Satuan</th><th>Petugas</th><th>Alasan / Catatan</th><th>Foto Bukti</th><th>Aksi</th></tr></thead><tbody id="retRows"><tr><td colspan="12" class="empty">Belum ada data return.</td></tr></tbody></table></div>
 </section>
 <section id="outgoing" class="panel hidden">
-<h2>Catatan Barang Keluar</h2><p class="hint">Pencatatan sederhana material yang keluar menuju proyek atau lokasi kerja.</p>
+<h2>Catatan Barang Keluar</h2><p class="hint">Input beberapa material sekaligus dalam satu kali simpan.</p>
+<div class="panel" style="margin:12px 0;padding:14px;border:1px solid var(--line,#ccd8e3)">
+<h3>Input Banyak Material Sekaligus</h3>
+<div class="formgrid">
+<div class="field"><label>Tanggal Keluar</label><input id="batchOutDate" type="date" required></div>
+<div class="field"><label>Lokasi / Proyek</label><input id="batchOutLocation" placeholder="Nama proyek" required></div>
+<div class="field"><label>Blok</label><input id="batchOutBlock" placeholder="A / B / C"></div>
+<div class="field"><label>No. Rumah</label><input id="batchOutHouse" placeholder="01 / 12"></div>
+<div class="field"><label>Nama Petugas</label><input id="batchOutPerson" placeholder="Nama petugas" required></div>
+<div class="field"><label>Catatan Umum</label><input id="batchOutNote" placeholder="Catatan untuk semua material (opsional)"></div>
+</div>
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Material</th><th>Jumlah Keluar</th><th>Satuan</th><th>Aksi</th></tr></thead><tbody id="batchOutRows"></tbody></table></div>
+<div class="actions" style="margin-top:10px"><button type="button" class="secondary" id="addBatchOutRow">＋ Tambah Baris Material</button><button type="button" id="saveBatchOut">Simpan Semua Material</button></div>
+<small class="hint">Isi satu baris untuk setiap material. Semua baris akan tersimpan sekaligus dengan tanggal, proyek, blok, rumah, dan petugas yang sama.</small>
+</div>
 <form id="outForm"><div class="formgrid">
 <div class="field"><label>Tanggal Keluar</label><input id="outDate" type="date" required></div><div class="field"><label>Material Keluar</label><input id="outMaterialPicker" list="materialChoices" placeholder="Ketik kode atau nama barang..." autocomplete="off"><select id="outMaterial" required style="display:none"><option value="">Pilih material</option></select></div><div class="field"><label>Jumlah Keluar</label><input id="outQty" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Satuan</label><input id="outUnit" placeholder="Pcs / Sak / Kg"></div><div class="field"><label>Lokasi / Proyek</label><input id="outLocation" required></div><div class="field"><label>Blok</label><input id="outBlock" placeholder="Contoh: A / B / C"></div><div class="field"><label>No. Rumah</label><input id="outHouse" placeholder="Contoh: 01 / 12"></div><div class="field"><label>Nama Petugas</label><input id="outPerson" required></div><div class="field"><label>Catatan</label><input id="outNote"></div><div class="field" style="grid-column:1/-1"><label>Foto Bukti Pengambilan Material</label><input id="outPhotoInput" type="file" accept="image/*" capture="environment"><small class="hint">Ambil foto material saat diambil dari gudang sebagai bukti.</small><img id="outPhotoPreview" class="hidden" alt="Preview foto barang keluar" style="max-width:220px;max-height:160px;margin-top:8px;border:1px solid #ccd8e3;border-radius:8px;object-fit:contain"></div>
 <div class="field" style="grid-column:1/-1"><label>Tanda Tangan Penerima / Petugas</label><canvas id="outSignature" width="900" height="220" aria-label="Area tanda tangan" style="display:block;width:100%;max-width:700px;height:160px;border:1px solid #9aa8b5;border-radius:8px;background:#fff;touch-action:none;cursor:crosshair"></canvas><div class="actions" style="margin-top:8px"><button type="button" class="secondary" id="clearOutSignature">Hapus Tanda Tangan</button></div><small class="hint">Tanda tangan langsung di kotak menggunakan jari atau mouse.</small></div>
@@ -335,6 +349,38 @@ function renderReturns(){const q=$("retSearch").value.toLowerCase(),dir=$("retFi
 $("retRows").addEventListener("click",e=>{const pv=e.target.closest("[data-photo-view]");if(pv){const w=window.open();if(w){const im=w.document.createElement("img");im.src=pv.dataset.photoView;im.style="max-width:100%;height:auto";w.document.body.appendChild(im)}return}const ed=e.target.closest("[data-ret-edit]");if(ed){const r=returns.find(x=>String(x.id)===ed.dataset.retEdit);if(!r)return;$("retMaterialPicker").value="";fillMaterialOptions("",false);editingReturn=r.id;retPhotoData=r.photo||"";setPhotoPreview("retPhotoPreview",retPhotoData);Object.entries({retDate:r.date,retDirection:r.direction,retDoc:r.doc,retParty:r.party,retMaterial:r.code,retQty:r.qty,retUnit:r.unit,retPerson:r.person,retReason:r.reason,retNote:r.note}).forEach(([id,v])=>$(id).value=v??"");$("saveReturn").textContent="Simpan Perubahan";$("cancelReturn").classList.remove("hidden");$("retMaterialPicker").value=material(r.code).code+" — "+material(r.code).name;$("returnForm").scrollIntoView({behavior:"smooth"});return}const del=e.target.closest("[data-ret-del]");if(del&&confirm("Hapus data return ini? Stok tersedia akan dihitung ulang.")){returns=returns.filter(x=>String(x.id)!==del.dataset.retDel);write(KEYS.ret,returns);renderReturns();renderOp()}});
 ["retSearch","retFilter","retDateFilter"].forEach(id=>$(id).addEventListener("input",renderReturns));$("retReset").onclick=()=>{$("retSearch").value="";$("retFilter").value="";$("retDateFilter").value="";renderReturns()};
 
+function addBatchOutRow(){
+ const id="batchMaterial"+Date.now()+Math.random().toString(36).slice(2,7);
+ const tr=document.createElement("tr");
+ tr.innerHTML='<td><input class="batch-material" list="materialChoices" placeholder="Ketik kode / nama material..." autocomplete="off" style="min-width:210px"></td><td><input class="batch-qty" type="number" min="0.01" step="0.01" placeholder="Jumlah" style="min-width:100px"></td><td><input class="batch-unit" placeholder="Satuan" style="min-width:90px"></td><td><button type="button" class="danger batch-remove">Hapus</button></td>';
+ tr.dataset.rowId=id;
+ tr.querySelector(".batch-remove").addEventListener("click",()=>{tr.remove();if(!$("batchOutRows").children.length)addBatchOutRow()});
+ const picker=tr.querySelector(".batch-material"),unit=tr.querySelector(".batch-unit");
+ const sync=()=>{const v=picker.value.trim().toLowerCase();const m=materials.find(x=>(x.code+" — "+x.name).toLowerCase()===v||x.code.toLowerCase()===v||x.name.toLowerCase()===v);if(m&&m.unit)unit.value=m.unit};
+ picker.addEventListener("input",sync);picker.addEventListener("change",sync);
+ $("batchOutRows").appendChild(tr);
+}
+$("addBatchOutRow").addEventListener("click",addBatchOutRow);
+$("saveBatchOut").addEventListener("click",()=>{
+ const date=$("batchOutDate").value,location=$("batchOutLocation").value.trim(),person=$("batchOutPerson").value.trim();
+ if(!date||!location||!person)return alert("Tanggal, lokasi/proyek, dan nama petugas wajib diisi.");
+ const rows=[...$("batchOutRows").querySelectorAll("tr")].map(tr=>{
+  const raw=tr.querySelector(".batch-material").value.trim().toLowerCase();
+  const m=materials.find(x=>(x.code+" — "+x.name).toLowerCase()===raw||x.code.toLowerCase()===raw||x.name.toLowerCase()===raw);
+  return {m,qty:num(tr.querySelector(".batch-qty").value),unit:tr.querySelector(".batch-unit").value.trim()};
+ });
+ const invalid=rows.findIndex(x=>!x.m||x.qty<=0);
+ if(invalid>=0)return alert("Periksa baris "+(invalid+1)+": pilih material yang valid dan isi jumlah keluar.");
+ if(!rows.length)return alert("Tambahkan minimal satu material.");
+ const stamp=Date.now();
+ const common={date,location,block:$("batchOutBlock").value.trim(),houseNo:$("batchOutHouse").value.trim(),person,note:$("batchOutNote").value.trim()};
+ const records=rows.map((x,i)=>({id:stamp+i, ...common,code:x.m.code,name:x.m.name,qty:x.qty,unit:x.unit||x.m.unit||"Unit",signature:"",photo:""}));
+ outRows=[...records,...outRows];write(KEYS.out,outRows);renderOut();
+ $("batchOutLocation").value="";$("batchOutBlock").value="";$("batchOutHouse").value="";$("batchOutNote").value="";
+ $("batchOutRows").innerHTML="";addBatchOutRow();
+ alert(records.length+" material berhasil disimpan sekaligus.");
+});
+$("batchOutDate").value=today;addBatchOutRow();
 function resetOutEditor(){editingOut=null;outPhotoData="";$("outForm").reset();fillMaterialOptions("",false);setOutPicker();setPhotoPreview("outPhotoPreview","");sigCtx.clearRect(0,0,sigCanvas.width,sigCanvas.height);sigHasInk=false;$("outDate").value=today;$("saveOutButton").textContent="Simpan Barang Keluar";$("cancelOutEdit").style.display="none"}
 $("cancelOutEdit").addEventListener("click",resetOutEditor);
 $("outForm").addEventListener("submit",e=>{e.preventDefault();const code=$("outMaterial").value;if(!code)return alert("Pilih material.");if(!sigHasInk)return alert("Mohon bubuhkan tanda tangan terlebih dahulu.");const record={id:editingOut??Date.now(),date:$("outDate").value,code,name:material(code).name,qty:num($("outQty").value),unit:$("outUnit").value,location:$("outLocation").value,block:$("outBlock").value.trim(),houseNo:$("outHouse").value.trim(),person:$("outPerson").value,note:$("outNote").value,signature:sigCanvas.toDataURL("image/png"),photo:outPhotoData||outRows.find(x=>x.id===editingOut)?.photo||""};if(editingOut!==null){const idx=outRows.findIndex(x=>String(x.id)===String(editingOut));if(idx>=0)outRows[idx]=record}else outRows.unshift(record);write(KEYS.out,outRows);resetOutEditor();renderOut()});
